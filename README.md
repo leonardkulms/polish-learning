@@ -14,7 +14,8 @@ A translation drill for learning Polish from German, built on the Doctrina metho
 - **Error notebook**: short-term repeats of each missed form.
 - **Inflection tables**: a "Formen" button after a mistake shows the word's full table (SGJP/Morfeusz data).
 - **Real sentences from Tatoeba**: 1,736 Polish–German pairs filtered to the course level by vocabulary and grammar.
-- **Extras**: a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
+- **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
+- **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
 ## How it runs
 

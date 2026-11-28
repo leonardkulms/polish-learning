@@ -80,6 +80,8 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 mark{background:var(--redbg);color:inherit;border-radius:3px;padding:0 2px}
 .fbox:empty{display:none}.fbox{margin-top:8px}.fts{display:flex;flex-wrap:wrap;gap:10px}.ft{width:auto;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}.ft th,.ft td{padding:4px 8px}.ft th{text-align:left;color:var(--mute);font-weight:500}.ft td{color:var(--blue)}
 .ex a{color:inherit}
+.modes{display:flex;gap:6px;margin:0 0 10px}.modes button{min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--chip);font-weight:700}.modes button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.b.big{font-size:18px;min-height:52px;padding:0 24px}
 .good{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:15px;margin:0 0 12px}
 .msg{font-size:14px;color:var(--mute);margin:14px 0 0}
 .load{color:var(--mute);font-style:italic;margin:30px 0}
@@ -117,6 +119,7 @@ tr.hl td{background:var(--redbg)}
 </div></header>
 <main class="wrap">
 <nav class="chs" id="chs" aria-label="Kapitel"></nav>
+<div class="modes" role="tablist" aria-label="Übungsart"><button role="tab" data-m="write">Schreiben</button><button role="tab" data-m="listen">Hören</button></div>
 <section class="sheet" id="sheet" aria-live="polite"></section>
 <h2>Wiederholung</h2>
 <div id="rev"></div>
@@ -169,7 +172,7 @@ const ROWS={};C.forEach(c=>c.tb.forEach(r=>ROWS[r[0]]={id:r[0],label:r[1],forms:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const KEY='pisz-popraw-powtorz-v1',GAP=2;
-const blank=()=>({v:1,ch:1,done:{},queue:[],mastered:0,count:0,correct:0,ts:0,seen:null,mem:null,wseen:{},rbuf:[],day:0,today:0,read:{},tseen:{}});
+const blank=()=>({v:1,ch:1,done:{},queue:[],mastered:0,count:0,correct:0,ts:0,seen:null,mem:null,wseen:{},rbuf:[],day:0,today:0,read:{},tseen:{},mode:'write',lst:{n:0,ok:0},lseen:[]});
 let S=blank();try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)S=Object.assign(blank(),j)}catch(e){}
 function fixSeen(){if(S.seen)return;S.seen={};Object.keys(S.done).forEach(id=>{const [c,i]=id.split('.').map(Number);const x=C[c-1]&&C[c-1].s[i];if(x)x[3].forEach(f=>{if(f[1])S.seen[f[1]]=1})});S.queue.forEach(q=>{if(q.row)S.seen[q.row]=1})}
 fixSeen();
@@ -321,7 +324,7 @@ function hasForm(list,form){const f=toks(form);if(!f.length)return false;return 
 function fallbackRep(q){const mx=Math.max(q.ch||1,S.ch),pool=[];
  C.forEach(c=>{if(c.n>mx)return;c.s.forEach((x,i)=>{if(q.s0&&x[0]===q.s0.de)return;if(hasForm([x[1],...x[2]],q.form))pool.push(seed(c.n+'.'+i))})});
  if(!pool.length)return null;const s=pool[Math.floor(Math.random()*pool.length)];return Object.assign({},s,{gen:true,id:null})}
-async function start(){const my=++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
+async function start(auto){if(S.mode==='listen'&&hasTTS){startListen(auto);return}const my=++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
  let p=pick();
  if(p&&p.rev){cur={type:'rev',s:null};renderLoading('Gemischte Wiederholung wird vorbereitet …');const s=await revSentence();if(my!==tok)return;
   if(s){cur.s=s;save();renderTask();return}p=pick(true)}
@@ -358,7 +361,8 @@ async function more(){const my=++tok;renderLoading('Claude schreibt einen neuen 
 
 /* ---------- render ---------- */
 const hasTTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';const v=speechSynthesis.getVoices().find(x=>/^pl/i.test(x.lang));if(v)u.voice=v;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const plVoice=()=>{try{return speechSynthesis.getVoices().find(x=>/^pl/i.test(x.lang))||null}catch(e){return null}};
+function say(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';const v=plVoice();if(v)u.voice=v;u.rate=rate||.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 if(hasTTS)try{speechSynthesis.getVoices()}catch(e){}
 let actx=null,snd=true;try{snd=localStorage.getItem('pisz-sound')!=='off'}catch(e){}
 function unlock(){if(!snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){actx=null}}
@@ -369,14 +373,51 @@ const gt=t=>'https://translate.google.com/?sl=pl&tl=de&op=translate&text='+encod
 function listen(t){return `<div class="row lis"><span class="lab" style="margin:0">Anhören:</span><span lang="pl">${esc(t)}</span>${hasTTS?`<button class="b ghost say" data-t="${esc(t)}" aria-label="Vorlesen">▶ Vorlesen</button>`:''}</div>`}
 function msg(t){const m=$('#msg');if(m)m.textContent=t}
 function steps(){const rep=cur&&(cur.type==='rep'||cur.type==='rev');return `<div class="steps"><span class="st ${phase==='write'?'on':''}">Pisz · schreiben</span><span class="st ${phase==='fix'?'on':''}">Popraw · korrigieren</span><span class="st rep ${rep?'on':''}">Powtórz · wiederholen</span></div>`}
-function renderReading(c,next){phase='read';cur=null;const all=c.rd.map(x=>x[0]).join(' ');
- $('#sheet').innerHTML=`<div class="pop"><p class="lab">Kapitel ${c.n} · ${esc(c.ti)} · Lesetext</p><p class="de" style="margin-bottom:10px">Erst lesen, dann schreiben.</p>
+function renderReading(c,next,back){phase='read';cur=null;const all=c.rd.map(x=>x[0]).join(' ');
+ $('#sheet').innerHTML=`<div class="pop"><p class="lab">Kapitel ${c.n} · ${esc(c.ti)} · Lesetext</p><p class="de" style="margin-bottom:10px">${back?'Lesetext':'Erst lesen, dann schreiben.'}</p>
 <ol class="rd">${c.rd.map(x=>`<li><span lang="pl">${esc(x[0])}</span><small class="tr" hidden>${esc(x[1])}</small></li>`).join('')}</ol>
 <div class="row" style="margin:14px 0"><button class="b ghost" id="trb">Übersetzung zeigen</button>${hasTTS?`<button class="b ghost say" data-t="${esc(all)}">▶ Vorlesen</button>`:''}</div>
-<div class="row"><button class="b red" id="rdgo">Gelesen – los geht's</button></div></div>`;
+<div class="row"><button class="b red" id="rdgo">${back?'Zurück zur Übung':'Gelesen – los geht\'s'}</button></div></div>`;
  let on=false;$('#trb').onclick=()=>{on=!on;document.querySelectorAll('.rd .tr').forEach(e=>e.hidden=!on);$('#trb').textContent=on?'Übersetzung verbergen':'Übersetzung zeigen'};
  document.querySelectorAll('.say').forEach(b=>b.onclick=()=>say(b.dataset.t));
- $('#rdgo').onclick=()=>{S.read[c.n]=1;save();phase='write';help=false;cur={type:'new',s:next};renderTask()}}
+ $('#rdgo').onclick=()=>{S.read[c.n]=1;save();phase='write';if(back){cur=back}else{help=false;cur={type:'new',s:next}}renderTask()}}
+function listenPool(){const pool=[];C.slice(0,S.ch).forEach(c=>{c.s.forEach((x,i)=>{if(S.done[c.n+'.'+i])pool.push({pl:x[1],de:x[0],ch:c.n})});if(S.read[c.n]||c.s.some((_,i)=>S.done[c.n+'.'+i]))(c.rd||[]).forEach(x=>pool.push({pl:x[0].replace(/^–\s*/,''),de:x[1].replace(/^–\s*/,''),ch:c.n}))});
+ TAT.forEach(x=>{if(x[0]<=S.ch)pool.push({pl:x[2],de:x[1],ch:x[0],tat:x[4]})});return pool}
+function startListen(auto){++tok;phase='write';help=false;const seen=new Set(S.lseen||[]);let pool=listenPool().filter(x=>!seen.has(x.pl));if(!pool.length)pool=listenPool();
+ if(!pool.length){$('#sheet').innerHTML='<p class="load">Noch keine bekannten Sätze zum Hören – übe erst ein paar Sätze im Schreib-Modus.</p>';return}
+ const s=pool[Math.floor(Math.random()*pool.length)];cur={type:'listen',s};renderListen();if(auto)say(s.pl)}
+function renderListen(){const s=cur.s,v=plVoice();
+ $('#sheet').innerHTML=`<div class="pop"><p class="lab">Hören · schreibe auf Polnisch, was du hörst</p>
+<div class="row" style="margin:6px 0 16px"><button class="b red big" id="pl1">▶ Abspielen</button><button class="b ghost" id="pl2">Langsam</button><button class="b ghost" id="hde">Deutsch zeigen</button></div>
+<p class="ref" id="dehint" hidden>${esc(s.de)}</p>
+<label class="lab" for="ans">Was hast du gehört?</label>
+<textarea id="ans" rows="2" lang="pl" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Schreibe hier …"></textarea>
+<div class="dia" aria-label="Polnische Buchstaben">${'ąćęłńóśźż'.split('').map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>
+<div class="row"><button class="b pri" id="go">Prüfen</button><button class="b ghost" id="sol">Lösung</button></div>
+<p class="msg" id="msg">${v?'Stimme: '+esc(v.name):'Keine polnische Stimme gefunden – die Aussprache kann falsch klingen.'}</p></div>`;
+ $('#pl1').onclick=()=>say(s.pl,.9);$('#pl2').onclick=()=>say(s.pl,.65);
+ $('#hde').onclick=()=>{help=true;$('#dehint').hidden=false;$('#hde').remove()};
+ const t=$('#ans');t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checkListen()}});
+ $('#go').onclick=()=>checkListen(false);$('#sol').onclick=()=>checkListen(true);
+ document.querySelectorAll('.dia button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>ins(b.dataset.c)})}
+const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L');
+function checkListen(give){if(phase!=='write'||!cur||cur.type!=='listen')return;const s=cur.s,a=give?'':$('#ans').value.trim();if(!a&&!give){$('#ans').focus();return}
+ unlock();const ok=!give&&norm(a)===norm(s.pl),near=!ok&&!give&&norm(strip(a))===norm(strip(s.pl));
+ S.lst=S.lst||{n:0,ok:0};S.lst.n++;if(ok&&!help)S.lst.ok++;S.lseen=[...(S.lseen||[]),s.pl].slice(-40);
+ const t0=today();if(S.day!==t0){S.day=t0;S.today=0}S.today++;const goal=S.today===GOAL;save();phase='fix';
+ if(ok||goal)chime(goal?[659,784,988,1319,1568]:[880,1319]);
+ const aw=a.split(/\s+/).filter(Boolean),cw=s.pl.split(/\s+/).filter(Boolean),[A,B]=lcs(aw.map(norm),cw.map(norm));
+ $('#sheet').innerHTML=`<div class="pop"><p class="lab">Hören</p>
+${ok?`<p class="verdict ok">Dobrze! Alles verstanden.</p>`:near?`<p class="verdict no">Fast – nur Sonderzeichen.</p>`:`<p class="verdict no">${give?'Lösung':'Popraw.'}</p>`}
+${a?`<p class="mine">${aw.map((x,i)=>A.has(i)||ok?esc(x):`<del>${esc(x)}</del>`).join(' ')}</p>`:''}
+<p class="fixd" lang="pl">${cw.map((x,j)=>B.has(j)||ok?esc(x):`<ins>${esc(x)}</ins>`).join(' ')}</p>
+<p class="ref">${esc(s.de)}</p>
+${goal?`<p class="good">Tagesziel geschafft: ${GOAL} Sätze heute.</p>`:''}
+<div class="row" style="margin-top:12px"><button class="b ghost" id="again">▶ Nochmal hören</button><button class="b red" id="nx">Weiter</button></div>
+<p class="msg" id="msg">${s.tat?`Satz: <a href="https://tatoeba.org/de/sentences/show/${s.tat}" target="_blank" rel="noopener">Tatoeba #${s.tat}</a> (CC BY 2.0 FR) · `:''}Hören: ${S.lst.ok} von ${S.lst.n} fehlerfrei</p></div>`;
+ $('#again').onclick=()=>say(s.pl,.9);$('#nx').onclick=()=>start(true);$('#nx').focus({preventScroll:true});renderTop()}
+function setMode(m){if(m==='listen'&&!hasTTS){msg('Dieser Browser hat keine Sprachausgabe – Hören geht hier nicht.');return}S.mode=m;save();renderModes();start(m==='listen')}
+function renderModes(){document.querySelectorAll('.modes button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.m===(S.mode||'write')));b.onclick=()=>setMode(b.dataset.m)})}
 function renderLoading(t){$('#sheet').innerHTML=steps()+`<p class="load">${esc(t)}</p>`}
 function newRows(s){const seen=S.seen||{},m=new Map();(s.focus||[]).forEach(f=>{const r=ROWS[f[1]];if(r&&!seen[r.id])m.set(r.id,r)});return [...m.values()]}
 function renderTask(){const s=cur.s,rep=cur.type==='rep'||cur.type==='rev';setTimeout(()=>{if(!rep)adv=0},0);
@@ -385,10 +426,10 @@ ${newRows(s).map(r=>{const give=toks(s.pl).every(w=>toks(r.forms).includes(w));r
 <label class="lab" for="ans">Auf Polnisch</label>
 <textarea id="ans" rows="2" lang="pl" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Schreibe hier …"></textarea>
 <div class="dia" aria-label="Polnische Buchstaben">${'ąćęłńóśźż'.split('').map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>
-<div class="row"><button class="b pri" id="go">Prüfen</button><button class="b ghost" id="hb">Hilfe</button><button class="b ghost" id="sol">Lösung</button>${help?'<span class="used">Hilfe benutzt</span>':''}</div>
+<div class="row"><button class="b pri" id="go">Prüfen</button>${C[(s.ch||S.ch)-1]&&C[(s.ch||S.ch)-1].rd.length?'<button class="b ghost" id="rdb">Lesetext</button>':''}<button class="b ghost" id="hb">Hilfe</button><button class="b ghost" id="sol">Lösung</button>${help?'<span class="used">Hilfe benutzt</span>':''}</div>
 <div id="hint"></div><p class="msg" id="msg"></p></div>`;
  const t=$('#ans');t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();check()}});
- $('#go').onclick=check;$('#sol').onclick=reveal;$('#hb').onclick=showHint;
+ $('#go').onclick=check;$('#sol').onclick=reveal;if($('#rdb'))$('#rdb').onclick=()=>{const c=C[(cur.s.ch||S.ch)-1],keep=cur,val=$('#ans').value;renderReading(c,null,keep);$('#rdgo').addEventListener('click',()=>{const t=$('#ans');if(t)t.value=val})};$('#hb').onclick=showHint;
  document.querySelectorAll('.dia button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>ins(b.dataset.c)});
  if(help)showHint();if(window.matchMedia&&matchMedia('(min-width:700px)').matches)t.focus()}
 function ins(c){const t=$('#ans');const a=t.selectionStart??t.value.length,b=t.selectionEnd??a;t.value=t.value.slice(0,a)+c+t.value.slice(b);t.selectionStart=t.selectionEnd=a+c.length;t.focus()}
@@ -476,7 +517,7 @@ sb.onclick=()=>{snd=!snd;try{localStorage.setItem('pisz-sound',snd?'on':'off')}c
 let armed=0;$('#reset').onclick=()=>{const b=$('#reset');if(Date.now()-armed<4000){S=blank();S.seen={};S.mem={};tabCh=1;save();renderTop();renderBook();renderTable();start();b.textContent='Fortschritt zurücksetzen';armed=0;return}
  armed=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armed>=3900)b.textContent='Fortschritt zurücksetzen'},4000)};
 
-renderTop();renderBook();renderTable();renderMode();start();
+renderTop();renderBook();renderTable();renderMode();renderModes();start();
 
 /* ---------- capabilities ---------- */
 (async()=>{if(!window.claude||!claude.use)return;try{
