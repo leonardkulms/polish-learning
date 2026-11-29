@@ -9,7 +9,7 @@ A translation drill for learning Polish from German, built on the Doctrina metho
 ## What's inside
 
 - **18 chapters covering A1**: *być* and gender, adjectives, present-tense verb groups, the accusative, genitive, instrumental and locative, plural, modal verbs and *się*, numbers and time, past tense, *pan/pani*, dative, *jechać/jeździć* and days of the week, pronouns and *wiedzieć/umieć/znać*, future with *będę* and months, shopping (genitive and instrumental plural). About 190 sentences, each with a grammar table and word list.
-- **A reading text at the start of every chapter**, written only with that chapter's grammar and vocabulary.
+- **A reading text at the start of every chapter**, written only with that chapter's grammar and vocabulary, with tap-a-word glosses (base form + German meaning) and three comprehension questions.
 - **Spaced review**: every grammar row gets a schedule (1 → 3 → 7 → 16 → 35 … days). While rows are due, every third sentence is a mixed review sentence.
 - **Error notebook**: short-term repeats of each missed form.
 - **Inflection tables**: a "Formen" button after a mistake shows the word's full table (SGJP/Morfeusz data).
@@ -52,6 +52,7 @@ This needs Node.js, Python 3 and `morfeusz2` (installed by the script). Rerun it
 | `tools/lex.py` | Maps course words to base forms and filters Tatoeba by level |
 | `tools/tables.py` | Generates inflection tables → `lex.json` |
 | `tools/tat.py` | Writes the filtered Tatoeba sentences → `tat.json` |
+| `tools/reading_data.py` | German glosses and comprehension questions (embedded in `index.html`) |
 
 ## Credits and licenses of third-party data
 
