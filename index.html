@@ -196,7 +196,7 @@ function markWordsOld(pl){const t=toks(pl),d=today();S.wseen=S.wseen||{};LEM.sli
 let LX=null,TAT=[];
 const PRON={h:['ja','ty','on','ona','ono','my','wy','oni','one'],r:[['ja','ty','on','ona','ono','my','wy','oni','one'],['mnie','ciebie, cię','jego, go (niego)','jej (niej)','jego, go (niego)','nas','was','ich (nich)','ich (nich)'],['mnie, mi','tobie, ci','jemu, mu (niemu)','jej (niej)','jemu, mu (niemu)','nam','wam','im (nim)','im (nim)'],['mnie','ciebie, cię','jego, go (niego)','ją (nią)','je (nie)','nas','was','ich (nich)','je (nie)'],['mną','tobą','nim','nią','nim','nami','wami','nimi','nimi'],['mnie','tobie','nim','niej','nim','nas','was','nich','nich']]};
 const CASES=['Nominativ','Genitiv','Dativ','Akkusativ','Instrumental','Lokativ','Vokativ'];
-typeof fetch==='function'&&fetch('lex.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.L&&d.F){const low=new Set(d.L.map(x=>x[0]));d.twin=d.L.map(x=>x[0]!==x[0].toLowerCase()&&low.has(x[0].toLowerCase()));LX=d}}).catch(()=>{});
+typeof fetch==='function'&&fetch('lex.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.L&&d.F){const low=new Set(d.L.map(x=>x[0]));d.twin=d.L.map(x=>x[0]!==x[0].toLowerCase()&&low.has(x[0].toLowerCase()));LX=d;S.queue=(S.queue||[]).filter(q=>{if(!q.s0)return true;const f=anchorForm(q.form,[q.s0.pl,...(q.s0.alts||[])],q.s0.pl);if(f)q.form=f;return !!f});renderBook()}}).catch(()=>{});
 typeof fetch==='function'&&fetch('tat.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))TAT=d}).catch(()=>{});
 let FORMV=null;
 const PL=['ich','du','er/sie','wir','ihr','sie (Plural)'],PLP=['ja','ty','on/ona','my','wy','oni/one'],PIDX=[0,0,1,1,2,2,2,3,3,4,4,5,5],TARGET=[.19,.18,.18,.16,.14,.15];
@@ -398,7 +398,8 @@ function prefetch(){if(!(sample&&!aiOff))return;const run=(k,fn)=>{if(busyFill[k
  if(LX&&(S.dbuf||[]).length<3)run('drill',drillFill);
  if(dueRows().length&&(S.rbuf||[]).length<3)run('rev',revFill);
  S.queue.filter(q=>!q.next).sort((a,b)=>a.due-b.due).slice(0,2).forEach(q=>run('rep:'+q.k,()=>repFill(q)))}
-function enqueue(e,s){const form=String(e.right||'').replace(/\([^)]*\)/g,' ').replace(/[„“"'.!?,;:–—]/g,' ').replace(/\s+/g,' ').trim();if(!form||form==='streichen')return;const row=ROWS[e.row]?e.row:null;
+function anchorForm(form,ctx,ref){if(hasForm(ctx,form))return form;if(LX){const li=mainLemma(form);if(li>=0){const t=toks(ref).find(w=>lemIdx(w).includes(li));if(t)return t}}return null}
+function enqueue(e,s,r){let form=cleanForm(e.right);if(!form||form==='streichen')return;form=anchorForm(form,[s.pl,...(s.alts||[]),r&&r.corrected].filter(Boolean),s.pl);if(!form)return;const row=ROWS[e.row]?e.row:null;
  const ex=S.queue.find(q=>norm(q.form)===norm(form));if(ex){ex.due=S.count+GAP;if(e.wrong)ex.wrong=e.wrong;return}
  S.queue.push({k:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),form,wrong:e.wrong||'',row,rule:e.rule||'',
   ch:Math.max(s.ch||1,row?ROWS[row].ch:1),due:S.count+GAP,tries:0,s0:{de:s.de,pl:s.pl,alts:s.alts||[],focus:s.focus||[],ch:s.ch||1}})}
@@ -408,8 +409,8 @@ function apply(a,r){const s=cur.s;S.count++;remember(s.pl);S.rdes=[...(S.rdes||[
   if(q){const hit=r.errors.some(e=>(q.row&&e.row===q.row)||norm(e.right)===norm(q.form)||(!e.row&&/^Abweichung/.test(e.rule)));
    const has=hasForm([s.pl,...(s.alts||[])],q.form)||!!s.own,ruleHit=!has&&s.ai&&q.row&&(s.focus||[]).some(f=>f[1]===q.row);
    if(r.ok&&!help&&!hit)q.okc=(q.okc||0)+1;
-   if(r.ok&&!help&&!hit&&(has||ruleHit||q.okc>=2)){S.queue=S.queue.filter(x=>x!==q);S.mastered++;r.mastered=has?'„'+q.form+'“':'Regel '+q.row+' ('+ROWS[q.row].label+')'}else{q.tries++;q.due=S.count+GAP}}}
- if(!r.ok)r.errors.forEach(e=>enqueue(e,s));else if(help&&cur.type!=='rep')(s.focus||[]).forEach(([f,row])=>enqueue({right:f,row,wrong:''},s));
+   if(r.ok&&!help&&!hit&&(has||ruleHit||q.okc>=2)){S.queue=S.queue.filter(x=>x!==q);S.mastered++;const inS=hasForm([s.pl,...(s.alts||[])],q.form);r.mastered=inS?`Powtórz geschafft: „${q.form}“ sitzt jetzt – ohne Hilfe.`:ruleHit?`Powtórz geschafft: Regel ${q.row} (${ROWS[q.row].label}) sitzt jetzt – ohne Hilfe.`:`Powtórz geschafft: der Fehler aus „${q.s0?q.s0.de:s.de}“ ist erledigt.`}else{q.tries++;q.due=S.count+GAP}}}
+ if(!r.ok)r.errors.forEach(e=>enqueue(e,s,r));else if(help&&cur.type!=='rep')(s.focus||[]).forEach(([f,row])=>enqueue({right:f,row,wrong:''},s));
  srs(s,r);r.goal=S.today===GOAL;save();setTimeout(prefetch,50);renderRev();renderTable();phase='fix';if(r.ok||r.goal)chime(r.goal?[659,784,988,1319,1568]:r.mastered?[784,988,1175,1568]:[880,1319]);renderFix(a,r);renderTop();renderBook()}
 async function check(){if(busy||phase!=='write'||!cur||!cur.s)return;const t=$('#ans'),a=t.value.trim();if(!a){t.focus();return}
  unlock();busy=true;const b=$('#go');b.disabled=true;b.textContent='Prüfe …';let r=null;const m=localMatch(a,cur.s);
@@ -520,7 +521,7 @@ function renderFix(a,r){const s=cur.s,aw=a.split(/\s+/).filter(Boolean),cw=Strin
  $('#sheet').innerHTML=steps()+`<div class="pop"><p class="lab">${esc(s.de)}</p>
 ${r.ok?`<p class="verdict ok">Dobrze! Richtig.</p><p class="mine">${esc(a)}</p>`:`<p class="verdict no">Popraw.</p><p class="mine">${aw.map((x,i)=>A.has(i)||!diff?esc(x):`<del>${esc(x)}</del>`).join(' ')}</p>${diff?`<p class="fixd">${cw.map((x,j)=>B.has(j)?esc(x):`<ins>${esc(x)}</ins>`).join(' ')}</p>`:''}`}
 ${r.goal?`<p class="good">Tagesziel geschafft: ${GOAL} Sätze heute. Du kannst einfach weiterüben.</p>`:''}
-${r.mastered?`<p class="good">Powtórz geschafft: ${esc(r.mastered)} sitzt jetzt – ohne Hilfe.</p>`:''}
+${r.mastered?`<p class="good">${esc(r.mastered)}</p>`:''}
 ${!r.ok&&r.errors.length?`<ul class="errs">${r.errors.map(e=>`<li><span class="w">${e.wrong?`<del>${esc(e.wrong)}</del> → `:'fehlt: '}${esc(e.right)}</span><span class="ru">${esc(e.rule)}</span><span class="row" style="gap:6px">${e.row?`<button class="tref" data-row="${esc(e.row)}">Tabelle ${esc(e.row)} · ${esc(ROWS[e.row].label)}</button>`:''}${LX&&mainLemma(e.right)>=0?`<button class="tref frm" data-i="${mainLemma(e.right)}" data-f="${esc(e.right)}">Formen: ${esc(LX.L[mainLemma(e.right)][0])}</button>`:''}</span><div class="fbox"></div></li>`).join('')}</ul>`:''}
 ${examples(r,s)}
 ${!r.ok&&sample&&!aiOff?'<div class="row" style="margin:0 0 10px"><button class="b ghost" id="why">Warum?</button></div><div id="whyout"></div>':''}
