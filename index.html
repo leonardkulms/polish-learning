@@ -172,7 +172,7 @@ const ROWS={};C.forEach(c=>c.tb.forEach(r=>ROWS[r[0]]={id:r[0],label:r[1],forms:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const KEY='pisz-popraw-powtorz-v1',GAP=2;
-const blank=()=>({v:1,ch:1,done:{},queue:[],mastered:0,count:0,correct:0,ts:0,seen:null,mem:null,wseen:{},rbuf:[],day:0,today:0,read:{},tseen:{},mode:'write',lst:{n:0,ok:0},lseen:[]});
+const blank=()=>({v:1,ch:1,done:{},queue:[],mastered:0,count:0,correct:0,ts:0,seen:null,mem:null,wseen:{},rbuf:[],day:0,today:0,read:{},tseen:{},mode:'write',lst:{n:0,ok:0},lseen:[],recent:[],pers:[0,0,0,0,0,0],vp:{},dbuf:[],rdes:[]});
 let S=blank();try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)S=Object.assign(blank(),j)}catch(e){}
 function fixSeen(){if(S.seen)return;S.seen={};Object.keys(S.done).forEach(id=>{const [c,i]=id.split('.').map(Number);const x=C[c-1]&&C[c-1].s[i];if(x)x[3].forEach(f=>{if(f[1])S.seen[f[1]]=1})});S.queue.forEach(q=>{if(q.row)S.seen[q.row]=1})}
 fixSeen();
@@ -190,6 +190,19 @@ const PRON={h:['ja','ty','on','ona','ono','my','wy','oni','one'],r:[['ja','ty','
 const CASES=['Nominativ','Genitiv','Dativ','Akkusativ','Instrumental','Lokativ','Vokativ'];
 typeof fetch==='function'&&fetch('lex.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.L&&d.F){const low=new Set(d.L.map(x=>x[0]));d.twin=d.L.map(x=>x[0]!==x[0].toLowerCase()&&low.has(x[0].toLowerCase()));LX=d}}).catch(()=>{});
 typeof fetch==='function'&&fetch('tat.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))TAT=d}).catch(()=>{});
+let FORMV=null;
+const PL=['ich','du','er/sie','wir','ihr','sie (Plural)'],PLP=['ja','ty','on/ona','my','wy','oni/one'],PIDX=[0,0,1,1,2,2,2,3,3,4,4,5,5],TARGET=[.19,.18,.18,.16,.14,.15];
+function formv(){if(FORMV||!LX)return FORMV;FORMV={};LX.L.forEach((x,i)=>{const t=x[2];if(!t||t.t!=='v')return;
+ (t.pres||[]).forEach((f,k)=>{if(f)(FORMV[f.toLowerCase()]=FORMV[f.toLowerCase()]||[]).push({i,p:k,tn:'pres'})});
+ (t.past||[]).forEach((f,k)=>{if(f)(FORMV[f.toLowerCase()]=FORMV[f.toLowerCase()]||[]).push({i,p:PIDX[k],tn:'past'})});
+ (t.fut||[]).forEach((f,k)=>{if(f)(FORMV[f.toLowerCase()]=FORMV[f.toLowerCase()]||[]).push({i,p:k,tn:'fut'})})});return FORMV}
+function verbHits(pl){const F=formv();if(!F)return [];const out=[];toks(pl).forEach(w=>(F[w]||[]).forEach(h=>out.push(h)));return out}
+const recentSet=()=>new Set(S.recent||[]);
+function remember(pl){S.recent=[...(S.recent||[]).filter(x=>x!==norm(pl)),norm(pl)].slice(-80)}
+function needP(){const c=S.pers||[0,0,0,0,0,0],tot=c.reduce((a,b)=>a+b,0)+6;return c.map((n,k)=>TARGET[k]*tot-n)}
+function targetPerson(){const nd=needP();const order=[0,1,2,3,4,5].sort((a,b)=>nd[b]-nd[a]+Math.random()*1.5-.75);return order[0]}
+function practice(s){const hs=verbHits(s.pl);const seenP=new Set();S.pers=S.pers||[0,0,0,0,0,0];S.vp=S.vp||{};
+ hs.forEach(h=>{if(seenP.has(h.p+'|'+h.i))return;seenP.add(h.p+'|'+h.i);S.pers[h.p]++;const k=LX.L[h.i][0]+'|'+h.p;S.vp[k]=(S.vp[k]||0)+1})}
 const lemIdx=w=>LX&&LX.F[String(w).toLowerCase()]||[];
 const content=i=>{if(LX.twin&&LX.twin[i])return false;const t=LX.L[i][2];return t&&(t.t==='n'||t.t==='a'||t.t==='v'||t.t==='p')};
 function lemmasOf(text){const s=new Set();toks(text).forEach(w=>lemIdx(w).forEach(i=>s.add(i)));return s}
@@ -247,8 +260,8 @@ function localGrade(a,s){const at=toks(a),acc=[s.pl,...(s.alts||[])];let best=ac
 function vocabTo(n){return C.filter(c=>c.n<=n).map(c=>c.vo).join(', ')}
 function rowsTo(n,full){return C.filter(c=>c.n<=n).flatMap(c=>c.tb).map(r=>full?`${r[0]} ${r[1]}: ${r[3]}`:`${r[0]} ${r[1]}`).join('\n')}
 function parse(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw {code:'bad_json'};return JSON.parse(t.slice(a,b+1))}
-async function ask(p){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
- try{const r=await sample(p,{model:'claude-haiku-5-5',modelTier:'quick',effort:'low',signal:ac.signal});
+async function ask(p,fresh){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
+ try{const r=await sample(p,Object.assign({model:'claude-haiku-5-5',modelTier:'quick',effort:'low',signal:ac.signal},fresh?{cache:false}:{}));
   lastBy=r.modelApplied?r.modelApplied:'Stufe „'+(r.modelTierApplied||'?')+'“ – Haiku 5.5 hat nicht geantwortet';renderMode();return parse(r.text||'')}finally{clearTimeout(tm)}}
 function aiErr(e){const c=e&&e.code;if(c==='not_granted'){aiOff=true;msg('Claude-Korrektur ist nicht freigegeben – es wird lokal gegen die Musterlösung geprüft.')}
  else if(c==='rate_limited')msg('Gerade zu viele Anfragen – dieser Satz wurde lokal geprüft.');else msg('Claude war nicht erreichbar – dieser Satz wurde lokal geprüft.');renderMode()}
@@ -264,10 +277,11 @@ async function genRep(q,extra=''){const ch=Math.max(q.ch||1,S.ch),r=ROWS[q.row];
  return cleanGen(await ask(`Du erstellst Übersetzungsübungen Deutsch → Polnisch für einen deutschsprachigen Anfänger.
 Der Lerner hat die Form „${q.form}“ falsch geschrieben${q.wrong?` (er schrieb „${q.wrong}“)`:''}.${r?` Regel ${r.id} (${r.label}): ${r.rule}`:''}
 Schreibe EINEN neuen, kurzen, natürlichen deutschen Satz (3–9 Wörter), dessen polnische Übersetzung genau diese Form oder dieselbe Regel an einem anderen Wort erneut verlangt – in neuem Kontext, nicht dieser alte Satz: „${q.s0?q.s0.de:''}“.
+Wenn ein Verb vorkommt, möglichst in der Person „${PLP[targetPerson()]}“. Nicht wiederholen: ${recentDe(8)}
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(ch)}
 Nur diese Grammatik – nichts darüber hinaus (insbesondere kein Genitiv nach Mengenwörtern wie trochę/dużo, keine Vergangenheit/Zukunft, keine Pluralformen von Nomen, außer die Liste erlaubt es):
 ${rowsTo(ch,false)}
-${GENFMT}${extra}`),ch)}
+${GENFMT}${extra}`,true),ch)}
 async function genNew(ch,extra=''){const rs=C[ch-1].tb,pick=[...rs].sort(()=>Math.random()-.5).slice(0,2).map(r=>`${r[0]} ${r[1]}: ${r[3]}`).join('\n');
  return cleanGen(await ask(`Du erstellst Übersetzungsübungen Deutsch → Polnisch für einen deutschsprachigen Anfänger (Kapitel ${ch}).
 Schreibe EINEN neuen, kurzen, natürlichen deutschen Satz (3–10 Wörter), der vor allem diese Regeln übt:
@@ -276,7 +290,7 @@ Nicht wiederholen: ${C[ch-1].s.map(x=>x[0]).join(' | ')}
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(ch)}
 Nur diese Grammatik – nichts darüber hinaus (insbesondere kein Genitiv nach Mengenwörtern wie trochę/dużo, keine Vergangenheit/Zukunft, keine Pluralformen von Nomen, außer die Liste erlaubt es):
 ${rowsTo(ch,false)}
-${GENFMT}${extra}`),ch)}
+${GENFMT}${extra}`,true),ch)}
 async function grade(a,s){const ch=Math.max(s.ch||1,S.ch);
  const r=await ask(`Du korrigierst die Übersetzung Deutsch → Polnisch eines Anfängers.
 Deutscher Satz: „${s.de}“
@@ -293,53 +307,90 @@ Antworte nur mit JSON: {"ok":true,"corrected":"Lernerantwort mit minimalen Korre
 const seed=id=>{const [c,i]=id.split('.').map(Number),x=C[c-1].s[i];return {id,ch:c,de:x[0],pl:x[1],alts:x[2],focus:x[3]}};
 function nextSeed(){const open=n=>C[n-1].s.findIndex((_,k)=>!S.done[n+'.'+k]);let n=S.ch;while(n<=C.length&&open(n)<0)n++;
  if(n>C.length)return null;if(n!==S.ch){adv=S.ch;S.ch=n;tabCh=n;save();renderTop();renderTable()}return seed(n+'.'+open(n))}
-function tatPick(){if(!TAT.length)return null;const seen=S.tseen||{};const c=TAT.filter(x=>x[0]<=S.ch&&x[0]>=Math.max(1,S.ch-3)&&!seen[x[4]]);const pool=c.length?c:TAT.filter(x=>x[0]<=S.ch&&!seen[x[4]]);if(!pool.length)return null;
- const x=pool[Math.floor(Math.random()*Math.min(pool.length,40))];return {id:null,gen:true,tat:x[4],ch:x[0],de:x[1],pl:x[2],alts:x[3],focus:[]}}
-function pick(noRev){const byDue=[...S.queue].sort((a,b)=>a.due-b.due),d=byDue.find(q=>q.due<=S.count);if(d)return {rep:d};
+function tatPick(){if(!TAT.length)return null;const seen=S.tseen||{},rc=recentSet();const ok=x=>x[0]<=S.ch&&!seen[x[4]]&&!rc.has(norm(x[2]));const c=TAT.filter(x=>ok(x)&&x[0]>=Math.max(1,S.ch-3));const pool=c.length?c:TAT.filter(ok);if(!pool.length)return null;
+ const nd=needP(),score=x=>{const ps=new Set(verbHits(x[2]).map(h=>h.p));let v=Math.random()*2;ps.forEach(p=>v+=nd[p]/4);return v};
+ const x=pool.slice(0,400).map(x=>[score(x),x]).sort((a,b)=>b[0]-a[0])[0][1];return {id:null,gen:true,tat:x[4],ch:x[0],de:x[1],pl:x[2],alts:x[3],focus:[]}}
+function pick(noRev,noDrill){const byDue=[...S.queue].sort((a,b)=>a.due-b.due),d=byDue.find(q=>q.due<=S.count);if(d)return {rep:d};
  const t=today(),done=S.day===t?S.today:0,dr=noRev?[]:dueRows();
- if(dr.length&&done%3===2)return {rev:true};
- if(done%5===4){const t=tatPick();if(t)return {tat:t}}
+ const slot=done%4;
+ if(slot===2&&dr.length)return {rev:true};
+ if(slot===1&&!noDrill&&LX&&sample&&!aiOff)return {drill:true};
+ if(slot===3){const t=tatPick();if(t)return {tat:t}}
  const s=nextSeed();if(s)return {s};
  if(dr.length)return {rev:true};
  return byDue.length?{rep:byDue[0]}:null}
 async function revSentence(){const due=dueRows();if(!due.length)return null;
  S.rbuf=(S.rbuf||[]).filter(x=>x&&x.focus&&x.focus.some(f=>due.includes(f[1]))&&x.focus.every(f=>ROWS[f[1]]&&ROWS[f[1]].ch<=S.ch));
+ {const rc=recentSet();S.rbuf=S.rbuf.filter(x=>!rc.has(norm(x.pl)))}
  if(S.rbuf.length)return S.rbuf.shift();
  if(sample&&!aiOff){try{const arr=await genBatch(due);if(arr.length){S.rbuf=arr.slice(1);return arr[0]}}catch(e){aiErr(e)}}
- let best=null,bs=0;C.slice(0,S.ch).forEach(c=>c.s.forEach((x,i)=>{if(!S.done[c.n+'.'+i])return;const sc=new Set(x[3].map(f=>f[1]).filter(id=>due.includes(id))).size+Math.random()*.5;if(sc>=1&&sc>bs){bs=sc;best=seed(c.n+'.'+i)}}));
+ let best=null,bs=0;const rc=recentSet();C.slice(0,S.ch).forEach(c=>c.s.forEach((x,i)=>{if(!S.done[c.n+'.'+i]||rc.has(norm(x[1])))return;const sc=new Set(x[3].map(f=>f[1]).filter(id=>due.includes(id))).size+Math.random()*1.5;if(sc>=1&&sc>bs){bs=sc;best=seed(c.n+'.'+i)}}));
  return best?Object.assign({},best,{gen:true,id:null}):null}
+function recentDe(k){return (S.rdes||[]).slice(-k).map(x=>'„'+x+'“').join(' ')||'–'}
+function drillTargets(n){const F=formv();if(!F)return [];const vs=LX.L.map((x,i)=>[x,i]).filter(([x,i])=>x[2]&&x[2].t==='v'&&x[1]<=S.ch&&!(LX.twin&&LX.twin[i])&&x[2].pres&&x[2].pres[0]);
+ if(!vs.length)return [];const nd=needP(),out=[],usedV=new Set(),usedP=new Set();
+ const tenses=['pres'];if(S.ch>=12)tenses.push('past');if(S.ch>=17)tenses.push('fut');
+ for(let k=0;k<n;k++){let best=null,bs=-1e9;
+  vs.forEach(([x,i])=>{for(let p=0;p<6;p++){if(usedP.has(p)&&usedP.size<6)continue;const cnt=(S.vp||{})[x[0]+'|'+p]||0;
+   const sc=nd[p]*.6-cnt*1.5+(x[1]===S.ch?2:x[1]>=S.ch-2?1:0)-(usedV.has(i)?5:0)+Math.random()*2;if(sc>bs){bs=sc;best={i,p}}}});
+  if(!best)break;usedV.add(best.i);usedP.add(best.p);const t=LX.L[best.i][2];let tn=tenses[Math.floor(Math.random()*tenses.length)],form;
+  if(tn==='past'&&t.past&&t.past.length){const opts=t.past.map((f,j)=>[f,j]).filter(([f,j])=>PIDX[j]===best.p);form=opts[Math.floor(Math.random()*opts.length)][0]}
+  else if(tn==='fut'){tn='fut';form=(t.fut&&t.fut.length?t.fut:['będę','będziesz','będzie','będziemy','będziecie','będą'])[best.p];if(!(t.fut&&t.fut.length))form=form+' '+t.inf}
+  else{tn='pres';form=t.pres[best.p]}
+  if(form)out.push({i:best.i,p:best.p,tn,form,inf:t.inf||LX.L[best.i][0]})}
+ return out}
+function rowFor(form){const f=norm(form);for(const id in ROWS){if(toks(ROWS[id].forms).includes(f.split(' ')[0])&&ROWS[id].ch<=S.ch)return id}return null}
+async function drillSentence(){const rc=recentSet();S.dbuf=(S.dbuf||[]).filter(x=>x&&!rc.has(norm(x.pl)));if(S.dbuf.length)return S.dbuf.shift();
+ if(!(sample&&!aiOff&&LX))return null;const T=drillTargets(6);if(!T.length)return null;const TN={pres:'Präsens',past:'Vergangenheit',fut:'Futur'};
+ let raw;try{raw=await ask(`Du erstellst Konjugationsübungen Deutsch → Polnisch für einen deutschsprachigen Anfänger.
+Schreibe für JEDE Vorgabe genau einen kurzen, natürlichen deutschen Satz (4–9 Wörter) und seine polnische Übersetzung. Die polnische Übersetzung MUSS die angegebene Verbform wörtlich enthalten. Abwechslungsreiche Situationen, keine Wiederholungen.
+${T.map((t,k)=>`${k+1}. ${t.inf} – Form „${t.form}“ (${PL[t.p]}, ${TN[t.tn]})`).join('\n')}
+Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(S.ch)}
+Nur diese Grammatik – nichts darüber hinaus:
+${rowsTo(S.ch,false)}
+Der deutsche Satz ist vollständig Deutsch – kein polnisches Wort darin. Nicht wiederholen: ${recentDe(8)}
+Antworte nur mit JSON: {"items":[{"n":1,"de":"…","pl":"…","alts":["weitere korrekte Übersetzungen"]}]}`,true)}catch(e){aiErr(e);return null}
+ const items=(Array.isArray(raw&&raw.items)?raw.items:[]).map((g,k)=>{const t=T[(+g.n||k+1)-1];if(!t||typeof g.de!=='string'||typeof g.pl!=='string')return null;
+  if(!hasForm([g.pl],t.form)||/[ąćęłńśźż]/i.test(g.de)||rc.has(norm(g.pl)))return null;
+  return {id:null,gen:true,ai:true,drill:true,ch:S.ch,de:g.de.trim(),pl:g.pl.trim(),alts:Array.isArray(g.alts)?g.alts.filter(x=>typeof x==='string'):[],focus:[[t.form,rowFor(t.form)]]}}).filter(Boolean);
+ if(!items.length)return null;S.dbuf=items.slice(1);return items[0]}
 async function genBatch(due){const ch=S.ch,rows=due.slice(0,6).map(id=>`${id} ${ROWS[id].label}: ${ROWS[id].rule}`).join('\n');
  const raw=await ask(`Du erstellst gemischte Wiederholungssätze Deutsch → Polnisch für einen deutschsprachigen Anfänger.
-Schreibe 6 verschiedene, natürliche deutsche Sätze mit 6–12 Wörtern. Jeder Satz kombiniert 2–3 dieser fälligen Regeln:
+Schreibe 6 verschiedene, natürliche deutsche Sätze mit 6–12 Wörtern. Verteile die Personen der Verben: ${[0,1,2,3,4,5].sort(()=>Math.random()-.5).map(k=>PLP[k]).join(', ')} – nicht nur ich/er. Nutze auch Verben aus diesen Kapiteln: ${C.slice(Math.max(0,S.ch-3),S.ch).map(c=>c.sub).join('; ')}. Jeder Satz kombiniert 2–3 dieser fälligen Regeln:
 ${rows}
 Baue möglichst diese Wörter ein (über alle Sätze verteilt): ${dueWords(10).join(', ')}
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(ch)}
 Nur diese Grammatik – nichts darüber hinaus (insbesondere kein Genitiv nach Mengenwörtern wie trochę/dużo, keine Vergangenheit/Zukunft, keine Pluralformen von Nomen, außer die Liste erlaubt es):
 ${rowsTo(ch,false)}
 Der deutsche Satz ist vollständig Deutsch – kein einziges polnisches Wort darin. In "focus" ALLE geübten Formen mit Zeilen-ID aus der Liste.
-Antworte nur mit JSON: {"items":[{"de":"…","pl":"…","alts":["weitere korrekte Übersetzungen"],"focus":[["Form","Zeilen-ID"]]}]}`);
+Nicht wiederholen: ${recentDe(10)}
+Antworte nur mit JSON: {"items":[{"de":"…","pl":"…","alts":["weitere korrekte Übersetzungen"],"focus":[["Form","Zeilen-ID"]]}]}`,true);
  return (Array.isArray(raw&&raw.items)?raw.items:[]).map(g=>cleanGen(g,ch)).filter(g=>g&&!badGen(g,ch)&&g.focus.some(f=>due.includes(f[1])))}
 
 function hasForm(list,form){const f=toks(form);if(!f.length)return false;return list.some(x=>{const t=toks(x);for(let i=0;i+f.length<=t.length;i++)if(f.every((w,k)=>t[i+k]===w))return true;return false})}
-function fallbackRep(q){const mx=Math.max(q.ch||1,S.ch),pool=[];
- C.forEach(c=>{if(c.n>mx)return;c.s.forEach((x,i)=>{if(q.s0&&x[0]===q.s0.de)return;if(hasForm([x[1],...x[2]],q.form))pool.push(seed(c.n+'.'+i))})});
+function fallbackRep(q){const mx=Math.max(q.ch||1,S.ch),pool=[],rc=recentSet();
+ C.forEach(c=>{if(c.n>mx)return;c.s.forEach((x,i)=>{if(q.s0&&x[0]===q.s0.de)return;if(rc.has(norm(x[1])))return;if(hasForm([x[1],...x[2]],q.form))pool.push(seed(c.n+'.'+i))})});
+ TAT.forEach(x=>{if(x[0]<=mx&&!rc.has(norm(x[2]))&&hasForm([x[2],...x[3]],q.form))pool.push({id:null,gen:true,tat:x[4],ch:x[0],de:x[1],pl:x[2],alts:x[3],focus:[[q.form,q.row]]})});
  if(!pool.length)return null;const s=pool[Math.floor(Math.random()*pool.length)];return Object.assign({},s,{gen:true,id:null})}
 async function start(auto){if(S.mode==='listen'&&hasTTS){startListen(auto);return}const my=++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
  let p=pick();
  if(p&&p.rev){cur={type:'rev',s:null};renderLoading('Gemischte Wiederholung wird vorbereitet …');const s=await revSentence();if(my!==tok)return;
   if(s){cur.s=s;save();renderTask();return}p=pick(true)}
+ if(p&&p.drill){cur={type:'drill',s:null};renderLoading('Verb-Training wird vorbereitet …');const s=await drillSentence();if(my!==tok)return;
+  if(s){cur.s=s;save();renderTask();return}p=pick(true,true)}
  if(!p){cur=null;renderDone();return}
  if(p.s){const c=C[p.s.ch-1];S.read=S.read||{};if(c.rd.length&&!S.read[c.n]&&!c.s.some((_,i)=>S.done[c.n+'.'+i])){renderReading(c,p.s);return}}
  if(p.tat){cur={type:'tat',s:p.tat};renderTask();return}
  if(p.s){cur={type:'new',s:p.s};renderTask();return}
  cur={type:'rep',q:p.rep,s:null};renderLoading('Neuer Satz für deinen Fehler wird geschrieben …');
- let s=fallbackRep(p.rep);if(!s&&sample&&!aiOff){try{const g=await checked(x=>genRep(p.rep,x),Math.max(p.rep.ch||1,S.ch));if(g&&(hasForm([g.pl,...g.alts],p.rep.form)||(p.rep.row&&g.focus.some(f=>f[1]===p.rep.row))))s=g}catch(e){aiErr(e)}}
+ let s=null;if(sample&&!aiOff){try{const g=await checked(x=>genRep(p.rep,x),Math.max(p.rep.ch||1,S.ch));if(g&&!recentSet().has(norm(g.pl))&&(hasForm([g.pl,...g.alts],p.rep.form)||(p.rep.row&&g.focus.some(f=>f[1]===p.rep.row))))s=g}catch(e){aiErr(e)}}
+ if(!s)s=fallbackRep(p.rep);
  if(my!==tok)return;cur.s=s||Object.assign({},p.rep.s0,{gen:true,id:null});renderTask()}
 function enqueue(e,s){const form=String(e.right||'').trim();if(!form||form==='(streichen)')return;const row=ROWS[e.row]?e.row:null;
  const ex=S.queue.find(q=>norm(q.form)===norm(form));if(ex){ex.due=S.count+GAP;if(e.wrong)ex.wrong=e.wrong;return}
  S.queue.push({k:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),form,wrong:e.wrong||'',row,rule:e.rule||'',
   ch:Math.max(s.ch||1,row?ROWS[row].ch:1),due:S.count+GAP,tries:0,s0:{de:s.de,pl:s.pl,alts:s.alts||[],focus:s.focus||[],ch:s.ch||1}})}
-function apply(a,r){const s=cur.s;S.count++;if(cur.type==='tat'){S.tseen=S.tseen||{};S.tseen[s.tat]=1}if(r.ok)S.correct++;S.seen=S.seen||{};(s.focus||[]).forEach(f=>{if(f[1])S.seen[f[1]]=1});r.errors.forEach(e=>{if(e.row)S.seen[e.row]=1});
+function apply(a,r){const s=cur.s;S.count++;remember(s.pl);S.rdes=[...(S.rdes||[]),s.de].slice(-12);if(LX)practice(s);if(cur.type==='tat'){S.tseen=S.tseen||{};S.tseen[s.tat]=1}if(r.ok)S.correct++;S.seen=S.seen||{};(s.focus||[]).forEach(f=>{if(f[1])S.seen[f[1]]=1});r.errors.forEach(e=>{if(e.row)S.seen[e.row]=1});
  if(cur.type==='new'&&s.id)S.done[s.id]=1;
  if(cur.type==='rep'){const q=S.queue.find(x=>x.k===cur.q.k);
   if(q){const hit=r.errors.some(e=>(q.row&&e.row===q.row)||norm(e.right)===norm(q.form)||(!e.row&&/^Abweichung/.test(e.rule)));
@@ -383,7 +434,7 @@ function renderReading(c,next,back){phase='read';cur=null;const all=c.rd.map(x=>
  $('#rdgo').onclick=()=>{S.read[c.n]=1;save();phase='write';if(back){cur=back}else{help=false;cur={type:'new',s:next}}renderTask()}}
 function listenPool(){const pool=[];C.slice(0,S.ch).forEach(c=>{c.s.forEach((x,i)=>{if(S.done[c.n+'.'+i])pool.push({pl:x[1],de:x[0],ch:c.n})});if(S.read[c.n]||c.s.some((_,i)=>S.done[c.n+'.'+i]))(c.rd||[]).forEach(x=>pool.push({pl:x[0].replace(/^–\s*/,''),de:x[1].replace(/^–\s*/,''),ch:c.n}))});
  TAT.forEach(x=>{if(x[0]<=S.ch)pool.push({pl:x[2],de:x[1],ch:x[0],tat:x[4]})});return pool}
-function startListen(auto){++tok;phase='write';help=false;const seen=new Set(S.lseen||[]);let pool=listenPool().filter(x=>!seen.has(x.pl));if(!pool.length)pool=listenPool();
+function startListen(auto){++tok;phase='write';help=false;const seen=new Set(S.lseen||[]),rc=recentSet();let pool=listenPool().filter(x=>!seen.has(x.pl)&&!rc.has(norm(x.pl)));if(!pool.length)pool=listenPool();
  if(!pool.length){$('#sheet').innerHTML='<p class="load">Noch keine bekannten Sätze zum Hören – übe erst ein paar Sätze im Schreib-Modus.</p>';return}
  const s=pool[Math.floor(Math.random()*pool.length)];cur={type:'listen',s};renderListen();if(auto)say(s.pl)}
 function renderListen(){const s=cur.s,v=plVoice();
@@ -403,7 +454,7 @@ function renderListen(){const s=cur.s,v=plVoice();
 const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L');
 function checkListen(give){if(phase!=='write'||!cur||cur.type!=='listen')return;const s=cur.s,a=give?'':$('#ans').value.trim();if(!a&&!give){$('#ans').focus();return}
  unlock();const ok=!give&&norm(a)===norm(s.pl),near=!ok&&!give&&norm(strip(a))===norm(strip(s.pl));
- S.lst=S.lst||{n:0,ok:0};S.lst.n++;if(ok&&!help)S.lst.ok++;S.lseen=[...(S.lseen||[]),s.pl].slice(-40);
+ S.lst=S.lst||{n:0,ok:0};S.lst.n++;if(ok&&!help)S.lst.ok++;S.lseen=[...(S.lseen||[]),s.pl].slice(-40);remember(s.pl);
  const t0=today();if(S.day!==t0){S.day=t0;S.today=0}S.today++;const goal=S.today===GOAL;save();phase='fix';
  if(ok||goal)chime(goal?[659,784,988,1319,1568]:[880,1319]);
  const aw=a.split(/\s+/).filter(Boolean),cw=s.pl.split(/\s+/).filter(Boolean),[A,B]=lcs(aw.map(norm),cw.map(norm));
@@ -421,7 +472,7 @@ function renderModes(){document.querySelectorAll('.modes button').forEach(b=>{b.
 function renderLoading(t){$('#sheet').innerHTML=steps()+`<p class="load">${esc(t)}</p>`}
 function newRows(s){const seen=S.seen||{},m=new Map();(s.focus||[]).forEach(f=>{const r=ROWS[f[1]];if(r&&!seen[r.id])m.set(r.id,r)});return [...m.values()]}
 function renderTask(){const s=cur.s,rep=cur.type==='rep'||cur.type==='rev';setTimeout(()=>{if(!rep)adv=0},0);
- $('#sheet').innerHTML=steps()+`<div class="pop">${adv&&!rep?`<p class="good">Kapitel ${adv} geschafft – weiter mit Kapitel ${S.ch}. Offene Fehler kommen weiterhin zwischendurch zurück.</p>`:''}<p class="lab">${cur.type==='tat'?'Echter Satz aus Tatoeba – ohne Grammatik-Markierung':cur.type==='rev'?'Gemischte Wiederholung – ältere Regeln und Wörter':rep?'Wiederholung – ein Fehler von vorhin, neuer Satz':'Kapitel '+S.ch+' · '+esc(C[S.ch-1].ti)}</p>
+ $('#sheet').innerHTML=steps()+`<div class="pop">${adv&&!rep?`<p class="good">Kapitel ${adv} geschafft – weiter mit Kapitel ${S.ch}. Offene Fehler kommen weiterhin zwischendurch zurück.</p>`:''}<p class="lab">${cur.type==='drill'?'Verb-Training – Konjugation in allen Personen':cur.type==='tat'?'Echter Satz aus Tatoeba – ohne Grammatik-Markierung':cur.type==='rev'?'Gemischte Wiederholung – ältere Regeln und Wörter':rep?'Wiederholung – ein Fehler von vorhin, neuer Satz':'Kapitel '+S.ch+' · '+esc(C[S.ch-1].ti)}</p>
 ${newRows(s).map(r=>{const give=toks(s.pl).every(w=>toks(r.forms).includes(w));return `<p class="neu"><b>Neu · ${esc(r.id)} ${esc(r.label)}:</b> ${give?'':`<span lang="pl">${esc(r.forms)}</span> – `}${esc(r.rule)}</p>`}).join('')}<p class="de" lang="de">${esc(s.de)}</p>
 <label class="lab" for="ans">Auf Polnisch</label>
 <textarea id="ans" rows="2" lang="pl" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Schreibe hier …"></textarea>
