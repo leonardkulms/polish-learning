@@ -20,6 +20,7 @@
 --line:light-dark(#e4e1db,#2a2e36);--chip:light-dark(#ffffff,#1b1e24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -449,12 +450,12 @@ function bindGloss(root,bar){root.querySelectorAll('.tw').forEach(el=>{const sho
 function renderReading(c,next,back){phase='read';cur=null;const all=c.rd.map(x=>x[0]).join(' ');
  $('#sheet').innerHTML=`<div class="pop"><p class="lab">Kapitel ${c.n} · ${esc(c.ti)} · Lesetext</p><p class="de" style="margin-bottom:10px">${back?'Lesetext':'Erst lesen, dann schreiben.'}</p>
 <p class="msg" style="margin:0 0 8px">Tippe auf ein Wort für Grundform und Bedeutung.</p>
-<ol class="rd">${c.rd.map(x=>`<li><span lang="pl">${wrapW(x[0])}</span><small class="tr" hidden>${esc(x[1])}</small></li>`).join('')}</ol>
+<ol class="rd">${c.rd.map(x=>`<li><span lang="pl">${wrapW(x[0])}</span><small class="tr" hidden style="display:none">${esc(x[1])}</small></li>`).join('')}</ol>
 <p class="gbar" id="gbar" hidden></p>
 ${(RQ[c.n]||[]).length?`<div class="rq"><p class="lab" style="margin:16px 0 6px">Verstanden? (${(RQ[c.n]||[]).length} Fragen)</p>${RQ[c.n].map((q,k)=>{const ord=q[1].map((o,j)=>j).sort(()=>Math.random()-.5);return `<div class="rqi" data-k="${k}"><p lang="pl">${wrapW(q[0])}</p><div class="row" style="gap:6px">${ord.map(j=>`<button class="b ghost rqo" data-j="${j}" lang="pl">${esc(q[1][j])}</button>`).join('')}</div></div>`}).join('')}<p class="good" id="rqres" hidden></p></div>`:''}
 <div class="row" style="margin:14px 0"><button class="b ghost" id="trb">Übersetzung zeigen</button>${hasTTS?`<button class="b ghost say" data-t="${esc(all)}">▶ Vorlesen</button>`:''}</div>
 <div class="row"><button class="b red" id="rdgo">${back?'Zurück zur Übung':'Gelesen – los geht\'s'}</button></div></div>`;
- let on=false;$('#trb').onclick=()=>{on=!on;document.querySelectorAll('.rd .tr').forEach(e=>e.hidden=!on);$('#trb').textContent=on?'Übersetzung verbergen':'Übersetzung zeigen'};
+ let on=false;$('#trb').onclick=()=>{on=!on;document.querySelectorAll('.rd .tr').forEach(e=>{e.hidden=!on;e.style.display=on?'block':'none'});$('#trb').textContent=on?'Übersetzung verbergen':'Übersetzung zeigen'};
  bindGloss($('#sheet'),$('#gbar'));let right=0,answered=0;const qs=RQ[c.n]||[];
  document.querySelectorAll('.rqi').forEach(box=>{const q=qs[+box.dataset.k];box.querySelectorAll('.rqo').forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;answered++;unlock();
   const ok=+b.dataset.j===q[2];if(ok)right++;b.classList.add(ok?'ok':'no');if(!ok)box.querySelector(`.rqo[data-j="${q[2]}"]`).classList.add('ok');
