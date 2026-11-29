@@ -319,13 +319,12 @@ function pick(noRev,noDrill){const byDue=[...S.queue].sort((a,b)=>a.due-b.due),d
  const s=nextSeed();if(s)return {s};
  if(dr.length)return {rev:true};
  return byDue.length?{rep:byDue[0]}:null}
-async function revSentence(){const due=dueRows();if(!due.length)return null;
- S.rbuf=(S.rbuf||[]).filter(x=>x&&x.focus&&x.focus.some(f=>due.includes(f[1]))&&x.focus.every(f=>ROWS[f[1]]&&ROWS[f[1]].ch<=S.ch));
- {const rc=recentSet();S.rbuf=S.rbuf.filter(x=>!rc.has(norm(x.pl)))}
+function revTake(){const due=dueRows();if(!due.length)return null;const rc=recentSet();
+ S.rbuf=(S.rbuf||[]).filter(x=>x&&x.focus&&!rc.has(norm(x.pl))&&x.focus.some(f=>due.includes(f[1]))&&x.focus.every(f=>ROWS[f[1]]&&ROWS[f[1]].ch<=S.ch));
  if(S.rbuf.length)return S.rbuf.shift();
- if(sample&&!aiOff){try{const arr=await genBatch(due);if(arr.length){S.rbuf=arr.slice(1);return arr[0]}}catch(e){aiErr(e)}}
- let best=null,bs=0;const rc=recentSet();C.slice(0,S.ch).forEach(c=>c.s.forEach((x,i)=>{if(!S.done[c.n+'.'+i]||rc.has(norm(x[1])))return;const sc=new Set(x[3].map(f=>f[1]).filter(id=>due.includes(id))).size+Math.random()*1.5;if(sc>=1&&sc>bs){bs=sc;best=seed(c.n+'.'+i)}}));
+ let best=null,bs=0;C.slice(0,S.ch).forEach(c=>c.s.forEach((x,i)=>{if(!S.done[c.n+'.'+i]||rc.has(norm(x[1])))return;const sc=new Set(x[3].map(f=>f[1]).filter(id=>due.includes(id))).size+Math.random()*1.5;if(sc>=1&&sc>bs){bs=sc;best=seed(c.n+'.'+i)}}));
  return best?Object.assign({},best,{gen:true,id:null}):null}
+async function revFill(){const due=dueRows();if(!due.length||(S.rbuf||[]).length>=3)return;const arr=await genBatch(due);if(arr.length){const rc=recentSet();S.rbuf=[...(S.rbuf||[]),...arr.filter(x=>!rc.has(norm(x.pl)))].slice(-12)}}
 function recentDe(k){return (S.rdes||[]).slice(-k).map(x=>'„'+x+'“').join(' ')||'–'}
 function drillTargets(n){const F=formv();if(!F)return [];const vs=LX.L.map((x,i)=>[x,i]).filter(([x,i])=>x[2]&&x[2].t==='v'&&x[1]<=S.ch&&!(LX.twin&&LX.twin[i])&&x[2].pres&&x[2].pres[0]);
  if(!vs.length)return [];const nd=needP(),out=[],usedV=new Set(),usedP=new Set();
@@ -340,8 +339,8 @@ function drillTargets(n){const F=formv();if(!F)return [];const vs=LX.L.map((x,i)
   if(form)out.push({i:best.i,p:best.p,tn,form,inf:t.inf||LX.L[best.i][0]})}
  return out}
 function rowFor(form){const f=norm(form);for(const id in ROWS){if(toks(ROWS[id].forms).includes(f.split(' ')[0])&&ROWS[id].ch<=S.ch)return id}return null}
-async function drillSentence(){const rc=recentSet();S.dbuf=(S.dbuf||[]).filter(x=>x&&!rc.has(norm(x.pl)));if(S.dbuf.length)return S.dbuf.shift();
- if(!(sample&&!aiOff&&LX))return null;const T=drillTargets(6);if(!T.length)return null;const TN={pres:'Präsens',past:'Vergangenheit',fut:'Futur'};
+function drillTake(){const rc=recentSet();S.dbuf=(S.dbuf||[]).filter(x=>x&&!rc.has(norm(x.pl)));return S.dbuf.length?S.dbuf.shift():null}
+async function drillFill(){if(!(sample&&!aiOff&&LX)||(S.dbuf||[]).length>=3)return;const rc=recentSet();const T=drillTargets(6);if(!T.length)return;const TN={pres:'Präsens',past:'Vergangenheit',fut:'Futur'};
  let raw;try{raw=await ask(`Du erstellst Konjugationsübungen Deutsch → Polnisch für einen deutschsprachigen Anfänger.
 Schreibe für JEDE Vorgabe genau einen kurzen, natürlichen deutschen Satz (4–9 Wörter) und seine polnische Übersetzung. Die polnische Übersetzung MUSS die angegebene Verbform wörtlich enthalten. Abwechslungsreiche Situationen, keine Wiederholungen.
 ${T.map((t,k)=>`${k+1}. ${t.inf} – Form „${t.form}“ (${PL[t.p]}, ${TN[t.tn]})`).join('\n')}
@@ -349,11 +348,11 @@ Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(S.ch)}
 Nur diese Grammatik – nichts darüber hinaus:
 ${rowsTo(S.ch,false)}
 Der deutsche Satz ist vollständig Deutsch – kein polnisches Wort darin. Nicht wiederholen: ${recentDe(8)}
-Antworte nur mit JSON: {"items":[{"n":1,"de":"…","pl":"…","alts":["weitere korrekte Übersetzungen"]}]}`,true)}catch(e){aiErr(e);return null}
+Antworte nur mit JSON: {"items":[{"n":1,"de":"…","pl":"…","alts":["weitere korrekte Übersetzungen"]}]}`,true)}catch(e){aiErr(e);return}
  const items=(Array.isArray(raw&&raw.items)?raw.items:[]).map((g,k)=>{const t=T[(+g.n||k+1)-1];if(!t||typeof g.de!=='string'||typeof g.pl!=='string')return null;
   if(!hasForm([g.pl],t.form)||/[ąćęłńśźż]/i.test(g.de)||rc.has(norm(g.pl)))return null;
   return {id:null,gen:true,ai:true,drill:true,ch:S.ch,de:g.de.trim(),pl:g.pl.trim(),alts:Array.isArray(g.alts)?g.alts.filter(x=>typeof x==='string'):[],focus:[[t.form,rowFor(t.form)]]}}).filter(Boolean);
- if(!items.length)return null;S.dbuf=items.slice(1);return items[0]}
+ S.dbuf=[...(S.dbuf||[]),...items].slice(-12)}
 async function genBatch(due){const ch=S.ch,rows=due.slice(0,6).map(id=>`${id} ${ROWS[id].label}: ${ROWS[id].rule}`).join('\n');
  const raw=await ask(`Du erstellst gemischte Wiederholungssätze Deutsch → Polnisch für einen deutschsprachigen Anfänger.
 Schreibe 6 verschiedene, natürliche deutsche Sätze mit 6–12 Wörtern. Verteile die Personen der Verben: ${[0,1,2,3,4,5].sort(()=>Math.random()-.5).map(k=>PLP[k]).join(', ')} – nicht nur ich/er. Nutze auch Verben aus diesen Kapiteln: ${C.slice(Math.max(0,S.ch-3),S.ch).map(c=>c.sub).join('; ')}. Jeder Satz kombiniert 2–3 dieser fälligen Regeln:
@@ -372,20 +371,25 @@ function fallbackRep(q){const mx=Math.max(q.ch||1,S.ch),pool=[],rc=recentSet();
  C.forEach(c=>{if(c.n>mx)return;c.s.forEach((x,i)=>{if(q.s0&&x[0]===q.s0.de)return;if(rc.has(norm(x[1])))return;if(hasForm([x[1],...x[2]],q.form))pool.push(seed(c.n+'.'+i))})});
  TAT.forEach(x=>{if(x[0]<=mx&&!rc.has(norm(x[2]))&&hasForm([x[2],...x[3]],q.form))pool.push({id:null,gen:true,tat:x[4],ch:x[0],de:x[1],pl:x[2],alts:x[3],focus:[[q.form,q.row]]})});
  if(!pool.length)return null;const s=pool[Math.floor(Math.random()*pool.length)];return Object.assign({},s,{gen:true,id:null})}
-async function start(auto){if(S.mode==='listen'&&hasTTS){startListen(auto);return}const my=++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
- let p=pick();
- if(p&&p.rev){cur={type:'rev',s:null};renderLoading('Gemischte Wiederholung wird vorbereitet …');const s=await revSentence();if(my!==tok)return;
-  if(s){cur.s=s;save();renderTask();return}p=pick(true)}
- if(p&&p.drill){cur={type:'drill',s:null};renderLoading('Verb-Training wird vorbereitet …');const s=await drillSentence();if(my!==tok)return;
-  if(s){cur.s=s;save();renderTask();return}p=pick(true,true)}
+async function start(auto){if(S.mode==='listen'&&hasTTS){startListen(auto);return}++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
+ let p=pick(),s=null;
+ if(p&&p.drill){s=drillTake();if(s){cur={type:'drill',s};renderTask();return}p=pick(false,true)}
+ if(p&&p.rev){s=revTake();if(s){cur={type:'rev',s};renderTask();return}p=pick(true,true)}
  if(!p){cur=null;renderDone();return}
  if(p.s){const c=C[p.s.ch-1];S.read=S.read||{};if(c.rd.length&&!S.read[c.n]&&!c.s.some((_,i)=>S.done[c.n+'.'+i])){renderReading(c,p.s);return}}
  if(p.tat){cur={type:'tat',s:p.tat};renderTask();return}
  if(p.s){cur={type:'new',s:p.s};renderTask();return}
- cur={type:'rep',q:p.rep,s:null};renderLoading('Neuer Satz für deinen Fehler wird geschrieben …');
- let s=null;if(sample&&!aiOff){try{const g=await checked(x=>genRep(p.rep,x),Math.max(p.rep.ch||1,S.ch));if(g&&!recentSet().has(norm(g.pl))&&(hasForm([g.pl,...g.alts],p.rep.form)||(p.rep.row&&g.focus.some(f=>f[1]===p.rep.row))))s=g}catch(e){aiErr(e)}}
- if(!s)s=fallbackRep(p.rep);
- if(my!==tok)return;cur.s=s||Object.assign({},p.rep.s0,{gen:true,id:null});renderTask()}
+ cur={type:'rep',q:p.rep,s:repTake(p.rep)};renderTask()}
+function repTake(q){const rc=recentSet();if(q.next&&!rc.has(norm(q.next.pl))){const s=q.next;delete q.next;return s}delete q.next;
+ return fallbackRep(q)||Object.assign({},q.s0,{gen:true,id:null})}
+async function repFill(q){const g=await checked(x=>genRep(q,x),Math.max(q.ch||1,S.ch));
+ if(g&&!recentSet().has(norm(g.pl))&&(hasForm([g.pl,...g.alts],q.form)||(q.row&&g.focus.some(f=>f[1]===q.row)))){const live=S.queue.find(x=>x.k===q.k);if(live){live.next=g;save()}}}
+const busyFill={},coolFill={};
+function prefetch(){if(!(sample&&!aiOff))return;const run=(k,fn)=>{if(busyFill[k]||(coolFill[k]||0)>S.count)return;busyFill[k]=1;const before=JSON.stringify([S.dbuf,S.rbuf,S.queue.map(q=>!!q.next)]);
+  Promise.resolve().then(fn).catch(e=>aiErr(e)).finally(()=>{delete busyFill[k];if(JSON.stringify([S.dbuf,S.rbuf,S.queue.map(q=>!!q.next)])===before)coolFill[k]=S.count+3})};
+ if(LX&&(S.dbuf||[]).length<3)run('drill',drillFill);
+ if(dueRows().length&&(S.rbuf||[]).length<3)run('rev',revFill);
+ S.queue.filter(q=>!q.next).sort((a,b)=>a.due-b.due).slice(0,2).forEach(q=>run('rep:'+q.k,()=>repFill(q)))}
 function enqueue(e,s){const form=String(e.right||'').trim();if(!form||form==='(streichen)')return;const row=ROWS[e.row]?e.row:null;
  const ex=S.queue.find(q=>norm(q.form)===norm(form));if(ex){ex.due=S.count+GAP;if(e.wrong)ex.wrong=e.wrong;return}
  S.queue.push({k:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),form,wrong:e.wrong||'',row,rule:e.rule||'',
@@ -397,7 +401,7 @@ function apply(a,r){const s=cur.s;S.count++;remember(s.pl);S.rdes=[...(S.rdes||[
    const has=hasForm([s.pl,...(s.alts||[])],q.form),ruleHit=!has&&s.ai&&q.row&&(s.focus||[]).some(f=>f[1]===q.row);
    if(r.ok&&!help&&!hit&&(has||ruleHit)){S.queue=S.queue.filter(x=>x!==q);S.mastered++;r.mastered=has?'„'+q.form+'“':'Regel '+q.row+' ('+ROWS[q.row].label+')'}else{q.tries++;q.due=S.count+GAP}}}
  if(!r.ok)r.errors.forEach(e=>enqueue(e,s));else if(help&&cur.type!=='rep')(s.focus||[]).forEach(([f,row])=>enqueue({right:f,row,wrong:''},s));
- srs(s,r);r.goal=S.today===GOAL;save();renderRev();renderTable();phase='fix';if(r.ok||r.goal)chime(r.goal?[659,784,988,1319,1568]:r.mastered?[784,988,1175,1568]:[880,1319]);renderFix(a,r);renderTop();renderBook()}
+ srs(s,r);r.goal=S.today===GOAL;save();setTimeout(prefetch,50);renderRev();renderTable();phase='fix';if(r.ok||r.goal)chime(r.goal?[659,784,988,1319,1568]:r.mastered?[784,988,1175,1568]:[880,1319]);renderFix(a,r);renderTop();renderBook()}
 async function check(){if(busy||phase!=='write'||!cur||!cur.s)return;const t=$('#ans'),a=t.value.trim();if(!a){t.focus();return}
  unlock();busy=true;const b=$('#go');b.disabled=true;b.textContent='Prüfe …';let r=null;const m=localMatch(a,cur.s);
  if(m&&m.exact)r={ok:true,corrected:a,errors:[],note:'',by:'Musterlösung (kein Claude-Aufruf)'};
