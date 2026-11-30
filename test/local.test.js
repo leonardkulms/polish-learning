@@ -159,3 +159,21 @@ test('about page: linked from the app, shows the notes for the right version', a
     d.window.close();
   }
 });
+
+test('chapter overview: chapters collapse, the current one is open', async () => {
+  const {JSDOM} = require('jsdom');
+  const html = fs.readFileSync(path.join(ROOT, 'kapitel.html'), 'utf8');
+  const d = new JSDOM(html, {runScripts: 'dangerously', url: 'https://x.test/kapitel.html', beforeParse(w) {
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.localStorage.setItem(KEY, JSON.stringify(state({ch: 3, done: doneUpTo(2)})));
+  }});
+  const $ = s => d.window.document.querySelector(s), open = () => [...d.window.document.querySelectorAll('details.ch')].filter(x => x.open).map(x => x.id);
+  assert.equal(d.window.document.querySelectorAll('details.ch').length, 22);
+  assert.deepEqual(open(), ['k3']);
+  assert.match($('#k3 [data-st]').textContent, /du bist hier/);
+  assert.match($('#k1 [data-st]').textContent, /geschafft/);
+  $('#all').click();
+  assert.equal(open().length, 22);
+  assert.equal($('#all').textContent, 'Alle zuklappen');
+  d.window.close();
+});

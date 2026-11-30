@@ -36,16 +36,18 @@ const missing = [];
 const sections = C.map(c => {
   const words = vocab(c.vo).map(v => { const g = gloss(v); if (!g) missing.push(c.n + ': ' + v); return [v, g]; });
   const ex = c.s.slice(0, 3);
-  return `<section class="ch" id="k${c.n}" data-n="${c.n}">
-<header><p class="num">Kapitel ${c.n}<span class="st" data-st></span></p><h2><span lang="pl">${esc(c.ti)}</span></h2><p class="sub">${esc(c.sub)}</p></header>
+  return `<details class="ch" id="k${c.n}" data-n="${c.n}">
+<summary><span class="num">Kapitel ${c.n}<span class="st" data-st></span></span><span class="tt" lang="pl">${esc(c.ti)}</span><span class="sub">${esc(c.sub)}</span></summary>
+<div class="body">
 <h3>Was drankommt</h3>
 <ol class="rows">${c.tb.map(([id, label, forms, rule]) => `<li><span class="id">${id}</span><div><b>${esc(label)}</b> <span lang="pl">${esc(forms)}</span><br>${esc(rule)}</div></li>`).join('')}</ol>
 ${(CN[c.n] || []).length ? `<div class="cn"><b>Achtung, Deutsch:</b><ul>${CN[c.n].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 <h3>Beispiele</h3>
 <ul class="ex">${ex.map(s => `<li><span lang="pl">${esc(s[1])}</span><small>${esc(s[0])}</small></li>`).join('')}</ul>
 <details class="vo"><summary>Vokabeln (${words.length})</summary><table>${words.map(([v, g]) => `<tr><td lang="pl">${esc(v)}</td><td>${esc(g)}</td></tr>`).join('')}</table></details>
-<p class="meta">${c.s.length} Übungssätze · Lesetext mit ${c.rd.length} Sätzen</p>
-</section>`;
+<p class="meta" data-tot="${c.s.length}">${c.s.length} Übungssätze · Lesetext mit ${c.rd.length} Sätzen</p>
+</div>
+</details>`;
 }).join('\n');
 if (missing.length) throw new Error('no gloss for: ' + missing.join(' | '));
 
@@ -77,11 +79,18 @@ h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
 .toc a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700}
 .toc a.cur{background:#c81d36;border-color:#c81d36;color:#fff}.toc a.fin{border-color:var(--ok);color:var(--ok)}
-.ch{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;margin-top:16px;scroll-margin-top:62px}
+.ch{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-top:10px;scroll-margin-top:62px}
 .ch.cur{border:2px solid #c81d36}
-.num{margin:0;font-size:14px;color:var(--mute)}.st{margin-left:8px;font-weight:700}.st.cur{color:var(--red)}.st.fin{color:var(--ok)}
-h2{font-size:24px;line-height:1.2;margin:2px 0 2px}h2 [lang=pl]{color:inherit;font-weight:800}
-.sub{margin:0;color:var(--mute)}
+.ch>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:14px 18px;min-height:56px}
+.ch>summary::-webkit-details-marker{display:none}
+.ch>summary::after{content:"";grid-column:2;grid-row:1/4;align-self:center;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.ch[open]>summary::after{transform:rotate(-135deg)}
+.ch>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px}
+.ch .body{padding:0 18px 14px}
+.num{font-size:14px;color:var(--mute)}.st{margin-left:8px;font-weight:700}.st.cur{color:var(--red)}.st.fin{color:var(--ok)}
+.tt[lang]{font-size:22px;line-height:1.2;font-weight:800;color:var(--ink)}
+.sub{color:var(--mute)}
+.tools{margin:0 0 4px}.tools button{font:inherit;font-size:14px;color:var(--blue);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline}
 h3{font-size:15px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .rows{margin:0;padding:0;list-style:none}
 .rows li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.rows li:first-child{border-top:0}
@@ -103,15 +112,22 @@ details.vo td{padding:7px 14px;border-top:1px solid var(--line);vertical-align:t
 <h1>Alle Kapitel</h1>
 <p class="lead">${C.length} Kapitel von A1 bis Anfang A2. Jedes Kapitel bringt die Grammatik unten – nicht mehr. Die Zeilen-Nummern sind dieselben wie in der Grammatiktabelle der Übung.</p>
 <ul class="toc">${C.map(c => `<li><a href="#k${c.n}" title="${esc(c.ti)}">${c.n}</a></li>`).join('')}</ul>
+<p class="tools"><button type="button" id="all">Alle aufklappen</button></p>
 ${sections}
 <p class="foot">Sätze von Tatoeba.org (CC BY 2.0 FR), Formen aus SGJP/Morfeusz (BSD-Lizenz). <a href="about.html">So lernst du hier</a> · <a href="index.html">Zurück zur Übung</a></p>
 </main>
 <script>
-// Mark the learner's current and finished chapters from the progress saved by the app in this browser.
+// Open the learner's chapter (or the one in the URL), mark finished chapters from the progress saved in this browser.
 {let S=null;try{S=JSON.parse(localStorage.getItem('pisz-popraw-powtorz-v1'))}catch(e){}
- if(S&&S.ch){document.querySelectorAll('.ch').forEach(sec=>{const n=+sec.dataset.n,tot=parseInt(sec.querySelector('.meta').textContent),done=Object.keys(S.done||{}).filter(k=>k.split('.')[0]==n).length,st=sec.querySelector('[data-st]'),a=document.querySelector('.toc a[href="#k'+n+'"]');
-  if(n===S.ch){sec.classList.add('cur');st.textContent='· du bist hier ('+done+'/'+tot+')';st.classList.add('cur');a.classList.add('cur')}
-  else if(done>=tot){st.textContent='· geschafft';st.classList.add('fin');a.classList.add('fin')}})}}
+ const secs=[...document.querySelectorAll('.ch')];
+ if(S&&S.ch)secs.forEach(sec=>{const n=+sec.dataset.n,tot=+sec.querySelector('.meta').dataset.tot,done=Object.keys(S.done||{}).filter(k=>k.split('.')[0]==n).length,st=sec.querySelector('[data-st]'),a=document.querySelector('.toc a[href="#k'+n+'"]');
+  if(n===S.ch){sec.classList.add('cur');sec.open=true;st.textContent='· du bist hier ('+done+'/'+tot+')';st.classList.add('cur');a.classList.add('cur')}
+  else if(done>=tot){st.textContent='· geschafft';st.classList.add('fin');a.classList.add('fin')}});
+ const openHash=()=>{const el=location.hash&&document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true;el.scrollIntoView()}};
+ window.addEventListener('hashchange',openHash);openHash();
+ if(!secs.some(s=>s.open))secs[0].open=true;
+ const b=document.getElementById('all'),sync=()=>{b.textContent=secs.every(s=>s.open)?'Alle zuklappen':'Alle aufklappen'};
+ b.onclick=()=>{const o=!secs.every(s=>s.open);secs.forEach(s=>s.open=o);sync()};secs.forEach(s=>s.addEventListener('toggle',sync));sync()}
 </script>
 </body>
 </html>
