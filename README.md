@@ -116,10 +116,25 @@ mocked speech synthesis and a seeded `Math.random`, so runs are deterministic an
 | `test/ui.test.js` | Header bar, daily counter, translation toggle, word glosses, comprehension questions, chapter 21 |
 | `test/learning.test.js` | Grading → notebook → spaced repetition, the "War richtig" appeal, notebook entries clearing, bogus corrections filtered, daily rhythm and person balance, prefetch (no waiting on "Weiter"), free writing, listening mode |
 | `test/local.test.js` | Static build: never calls Claude, privacy section, local feedback texts, Verb-Training from real sentences, backup/restore/delete, site build has no third-party URLs |
+| `test/ai.test.js` | AI-check evaluation: cases are course sentences the local checker rejects, response parsing, scoring with fake models (no network) |
 | `test/sim.test.js` | 500 answers against an unreliable mock (garbage replies, bogus forms and rows) at 25% and 50% wrong verdicts, plus 500 answers in the local build: no errors, never stuck, notebook bounded, repeats under 60% of items, course keeps moving |
 
 The mock recognises prompts by key phrases (`kind()` in `harness.js`); if you reword a prompt in `index.html`, update it there.
 GitHub Actions runs `npm test` on every push.
+
+## Evaluating free AI models (planned AI check for the static site)
+
+The static site might ask a free model when the local checker rejects an answer: only "is this also correct, and if not,
+which word?" – explanations keep coming from the local tables. `tools/ai-check.js` holds that prompt and the response
+parser; `tools/ai-cases.json` has 35 answers the local checker rejects (16 correct alternatives, 19 real mistakes).
+
+```sh
+node tools/eval-ai.js --list                                   # current free models on OpenRouter
+OPENROUTER_API_KEY=sk-or-… node tools/eval-ai.js --models <id1>,<id2> --n 24
+```
+
+It prints a table (accuracy, mistakes let through, correct answers rejected, correction found, median latency) and writes
+`eval-ai-report.json`. Free OpenRouter accounts have 50 requests a day for `:free` models; each case costs one request per model.
 
 ## Credits and licenses of third-party data
 
