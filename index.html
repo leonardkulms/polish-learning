@@ -36,7 +36,7 @@ h1 span{font-weight:400;opacity:.75}
 .brand[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:4px}
 .mini{display:flex;gap:6px;flex:none}
 .mini span{display:flex;align-items:baseline;gap:4px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.16);font-size:13px;white-space:nowrap}
-.mini b{font-size:14px}.mini small{font-size:inherit}
+.mini b{font-size:14px}.mini span.done{background:#fff;color:#c81d36}.mini small{font-size:inherit}
 .more{padding:2px 0 16px}
 .top p{margin:0;max-width:62ch;opacity:.92;font-size:15px}
 .prog{display:block;height:3px;margin:0 calc(-1*max(4vw,12px));background:rgba(255,255,255,.22)}
@@ -640,9 +640,9 @@ function renderDone(){const c=C[S.ch-1],nx=C[S.ch];phase='done';
  $('#rc').onclick=()=>{c.s.forEach((_,i)=>delete S.done[c.n+'.'+i]);save();renderTop();start()}}
 function renderTop(){const pct=S.count?Math.round(S.correct/S.count*100):0;
  const td=S.day===today()?S.today:0,nd=dueRows().length;
- $('#mini').innerHTML=`<span title="Sätze heute"><b>${Math.min(td,GOAL)}/${GOAL}</b><small>heute</small></span><span title="Regeln fällig"><b>${nd}</b><small>fällig</small></span><span title="im Fehlerheft"><b>${S.queue.length}</b><small>offen</small></span>`;
+ $('#mini').innerHTML=`<span title="Sätze heute"${td>=GOAL?' class="done"':''}><b>${td}/${GOAL}</b><small>heute</small></span><span title="Regeln fällig"><b>${nd}</b><small>fällig</small></span><span title="im Fehlerheft"><b>${S.queue.length}</b><small>offen</small></span>`;
  {const pg=$('#prog');if(pg)pg.style.setProperty('--p',Math.min(100,Math.round(td/GOAL*100))+'%')}
- $('#stats').innerHTML=`<span><b>${Math.min(td,GOAL)}/${GOAL}</b>heute</span><span><b>${nd}</b>Regeln fällig</span><span><b>${S.count}</b>Sätze geschrieben</span><span><b>${pct}%</b>auf Anhieb richtig</span><span><b>${S.queue.length}</b>im Fehlerheft</span><span><b>${S.mastered}</b>Fehler ausgemerzt</span>`;
+ $('#stats').innerHTML=`<span><b>${td}/${GOAL}</b>heute${td>=GOAL?' · Ziel erreicht':''}</span><span><b>${nd}</b>Regeln fällig</span><span><b>${S.count}</b>Sätze geschrieben</span><span><b>${pct}%</b>auf Anhieb richtig</span><span><b>${S.queue.length}</b>im Fehlerheft</span><span><b>${S.mastered}</b>Fehler ausgemerzt</span>`;
  $('#chs').innerHTML=C.map(c=>{const d=c.s.filter((_,i)=>S.done[c.n+'.'+i]).length;return `<button class="ch" data-n="${c.n}" aria-current="${c.n===S.ch}"><small>Kapitel ${c.n} · ${d}/${c.s.length}</small><strong>${esc(c.ti)}</strong><small>${esc(c.sub)}</small><i style="--p:${Math.round(d/c.s.length*100)}%"></i></button>`}).join('');
  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>setCh(+b.dataset.n));
  $('#vocbody').innerHTML=C.filter(c=>c.n<=S.ch).map(c=>`<p class="lab" style="margin-top:8px">Kapitel ${c.n}</p><p class="vo" lang="pl">${esc(c.vo)}</p>${c.rd.length?`<p class="ref" lang="pl" style="margin-top:6px">${esc(c.rd.map(x=>x[0]).join(' '))}</p><p class="msg" style="margin-top:2px">${esc(c.rd.map(x=>x[1]).join(' '))}</p>`:''}`).join('')}
