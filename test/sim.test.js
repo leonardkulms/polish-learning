@@ -95,7 +95,7 @@ test(`simulation, local build: ${N} answers, no Claude`, {timeout: 120000}, asyn
     if (a.$('#rdgo')) { a.$('#rdgo').click(); await wait(5); continue; }
     if (!a.$('#ans') || a.$('#wgo')) { stuck++; t.diagnostic('stuck on: ' + a.text('.lab')); break; }
     const kd = a.text('.lab').split('–')[0].split('·')[0].trim(); kinds[kd] = (kinds[kd] || 0) + 1;
-    const de = a.text('.de'); seen[de] = (seen[de] || 0) + 1;
+    const de = a.text('.de').replace(/^\S+: /, ''); seen[de] = (seen[de] || 0) + 1;   // story lines carry the speaker
     const sol = solutionFor(de), r = rnd();
     if (!sol) unknown++;
     if (r < .05 || !sol) a.$('#sol').click();

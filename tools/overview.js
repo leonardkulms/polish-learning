@@ -37,8 +37,9 @@ const sections = C.map(c => {
   const words = vocab(c.vo).map(v => { const g = gloss(v); if (!g) missing.push(c.n + ': ' + v); return [v, g]; });
   const ex = c.s.slice(0, 3);
   return `<details class="ch" id="k${c.n}" data-n="${c.n}">
-<summary><span class="num">Kapitel ${c.n}<span class="st" data-st></span></span><span class="tt" lang="pl">${esc(c.ti)}</span><span class="sub">${esc(c.sub)}</span></summary>
+<summary><span class="num">Kapitel ${c.n}<span class="st" data-st></span></span><span class="tt" lang="pl">${esc(c.ti)}</span><span class="sub">${esc(c.sub)}${c.story ? ` · Geschichte: ${esc(c.story.t)}` : ''}</span></summary>
 <div class="body">
+${c.story ? `<p class="ep">${esc(c.story.i)} Du übersetzt die Episode Satz für Satz und liest sie am Ende am Stück.</p>` : ''}
 <h3>Was drankommt</h3>
 <div class="cols">
 <div><h4>Grammatik</h4>
@@ -47,9 +48,9 @@ const sections = C.map(c => {
 <ul class="vo">${words.map(([v, g]) => `<li><span lang="pl">${esc(v)}</span><span>${esc(g)}</span></li>`).join('')}</ul></div>
 </div>
 ${(CN[c.n] || []).length ? `<div class="cn"><b>Achtung, Deutsch:</b><ul>${CN[c.n].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-<h3>Beispiele</h3>
-<ul class="ex">${ex.map(s => `<li><span lang="pl">${esc(s[1])}</span><small>${esc(s[0])}</small></li>`).join('')}</ul>
-<p class="meta" data-tot="${c.s.length}">${c.s.length} Übungssätze · Lesetext mit ${c.rd.length} Sätzen</p>
+<h3>${c.story ? 'Aus der Geschichte' : 'Beispiele'}</h3>
+<ul class="ex">${ex.map(s => `<li><span lang="pl">${s[4] ? esc(s[4]) + ': ' : ''}${esc(s[1])}</span><small>${esc(s[0])}</small></li>`).join('')}</ul>
+<p class="meta" data-tot="${c.s.length}">${c.story ? `Episode mit ${c.s.length} Sätzen` : `${c.s.length} Übungssätze · Lesetext mit ${c.rd.length} Sätzen`}</p>
 </div>
 </details>`;
 }).join('\n');
@@ -108,6 +109,7 @@ ul.vo{margin:0;padding:0;list-style:none;font-size:15px}
 ul.vo li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}ul.vo li:first-child{border-top:0}
 ul.vo li span:last-child{text-align:right;color:var(--mute)}
 @media(min-width:700px){.cols{grid-template-columns:3fr 2fr}.top .in,.wrap{max-width:980px}}
+.ep{margin:0 0 4px;font-style:italic;color:var(--mute)}
 .meta{margin:12px 0 0;font-size:14px;color:var(--mute)}
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
 </style>
@@ -128,7 +130,7 @@ ${sections}
  const secs=[...document.querySelectorAll('.ch')];
  if(S&&S.ch)secs.forEach(sec=>{const n=+sec.dataset.n,tot=+sec.querySelector('.meta').dataset.tot,done=Object.keys(S.done||{}).filter(k=>k.split('.')[0]==n).length,st=sec.querySelector('[data-st]'),a=document.querySelector('.toc a[href="#k'+n+'"]');
   if(n===S.ch){sec.classList.add('cur');sec.open=true;st.textContent='· du bist hier ('+done+'/'+tot+')';st.classList.add('cur');a.classList.add('cur')}
-  else if(done>=tot){st.textContent='· geschafft';st.classList.add('fin');a.classList.add('fin')}});
+  else if(n<S.ch||done>=tot){st.textContent='· geschafft';st.classList.add('fin');a.classList.add('fin')}});
  const openHash=()=>{const el=location.hash&&document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true;el.scrollIntoView()}};
  window.addEventListener('hashchange',openHash);openHash();
  if(!secs.some(s=>s.open))secs[0].open=true;

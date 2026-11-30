@@ -3,11 +3,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {boot, state, doneUpTo, wait} = require('./harness');
 
-test('fresh user: app boots without errors and shows chapter 1 reading text', async () => {
+test('fresh user: chapter 1 starts with the story, no reading text first', async () => {
   const a = await boot({sample: null});
   assert.deepEqual(a.errors, []);
-  assert.match(a.text('.lab'), /Kapitel 1 .* Lesetext/);
-  assert.ok(a.$('#rdgo'));
+  assert.match(a.text('.lab'), /Kapitel 1 · Geschichte: Ankunft in Krakau · Satz 1 von 13/);
+  assert.match(a.text('.story-in'), /Leo und Caro/);
+  assert.equal(a.text('.de'), 'Caro: Das ist Krakau!');
+  assert.equal(a.$('#rdb'), null, 'no Lesetext button – it would give the episode away');
   a.close();
 });
 
@@ -37,7 +39,7 @@ for (const n of [7, 15, 23]) {
 }
 
 test('reading screen: translation toggle shows and hides the German', async () => {
-  const a = await boot({sample: null, visual: true});
+  const a = await boot({sample: null, visual: true, state: state({ch: 8, done: doneUpTo(7)})});
   const vis = () => a.w.getComputedStyle(a.$('.rd .tr')).display;
   assert.equal(vis(), 'none');
   a.$('#trb').click();

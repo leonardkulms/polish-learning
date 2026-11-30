@@ -26,7 +26,7 @@ test('cases: the local checker rejects every one (that is when the AI would be a
     const ch = C.find(x => x.s.some(s => s[0] === c.de)), i = ch.s.findIndex(s => s[0] === c.de);
     const done = doneUpTo(ch.n - 1); for (let k = 0; k < i; k++) done[ch.n + '.' + k] = 1;
     const a = await boot({local: true, sample: null, settle: 150, state: state({ch: ch.n, done, read: {[ch.n]: 1}, count: 90})});
-    assert.equal(a.text('.de'), c.de);
+    assert.equal(a.text('.de').replace(/^\S+: /, ''), c.de);   // story lines carry the speaker
     await a.answer(c.answer, 60);
     assert.match(a.text('.verdict'), /Popraw/, `local checker accepted "${c.answer}" – not a useful AI case`);
     a.close();

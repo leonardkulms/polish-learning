@@ -131,7 +131,7 @@ test('"Weiter" never waits for Claude once buffers are filled', async () => {
 
 test('free writing: correction, errors into the notebook, task done', async () => {
   let wp = '';
-  const a = await boot({state: state({ch: 1, done: doneUpTo(1, 11), count: 11, correct: 9, read: {1: 1}, today: 1}),
+  const a = await boot({state: state({ch: 1, done: doneUpTo(1, 13), count: 13, correct: 11, read: {1: 1}, today: 1}),
     sample: async p => {
       if (kind(p) === 'write') { wp = p; return reply({corrected: 'Jestem Leo. To jest mój pies.', errors: [{wrong: 'jestam', right: 'jestem', rule: 'ja-Form auf -m.', row: '1.1', pl: 'Jestem Leo.', de: 'Ich bin Leo.'}], good: 'Gute kurze Sätze.', tip: 'Achte auf -m.'}); }
       return reply({ok: true, corrected: 'x', errors: []});

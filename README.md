@@ -21,6 +21,23 @@ A translation drill for learning Polish from German:
 - **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
 - **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
+## Story chapters (pilot: chapters 1–3)
+
+Chapters 1–3 are one continuing story, *Leo und Caro besuchen Kasia in Krakau*. A story chapter (`story: {t, i}` in `C`)
+has its exercise sentences in episode order, each with an optional speaker (`[de, pl, alts, focus, speaker]`):
+
+- You translate the episode sentence by sentence; the Polish lines so far are shown above the current sentence.
+- After 4 story sentences comes a short practice round (2 items, 3 if mistakes are due): mistakes from the notebook,
+  Verb-Training, mixed review or Tatoeba. With 12+ open mistakes the backlog brake interrupts more often.
+- At the end you read the whole episode (with speakers, audio and questions); its text stays hidden before that
+  (no "Lesetext" button, not in the vocabulary panel or example sentences).
+- Generated sentences get the cast and the episodes so far in the prompt (`STORY_CAST`, `storyLine()`), so they stay in
+  the same world without inventing plot.
+- Progress saved before the story (`sv` < 1) restarts only the current story chapter; everything else is kept.
+
+`test/story.test.js` checks grammar coverage, that every word is known by its chapter, the rhythm, the end-of-episode
+reading, spoiler guards, the migration and the prompt.
+
 ## Chapter overview
 
 `kapitel.html` lists every chapter with its grammar rows (forms and rule), the "Achtung, Deutsch" notes, three example sentences and its vocabulary with German glosses (grammar left, vocabulary right; stacked on phones). It is generated from the course data by `tools/overview.js` (part of `build.sh`); `test/data.test.js` fails if it is stale. It marks the learner's current and finished chapters from the progress saved in the same browser.
@@ -117,6 +134,7 @@ mocked speech synthesis and a seeded `Math.random`, so runs are deterministic an
 | `test/learning.test.js` | Grading → notebook → spaced repetition, the "War richtig" appeal, notebook entries clearing, bogus corrections filtered, daily rhythm and person balance, prefetch (no waiting on "Weiter"), free writing, listening mode |
 | `test/local.test.js` | Static build: never calls Claude, privacy section, local feedback texts, Verb-Training from real sentences, backup/restore/delete, site build has no third-party URLs |
 | `test/ai.test.js` | AI-check evaluation: cases are course sentences the local checker rejects, response parsing, scoring with fake models (no network) |
+| `test/story.test.js` | Story chapters: every grammar row in focus, every word known by its chapter, story rhythm, end-of-episode reading, no spoilers, migration, story cast in prompts |
 | `test/sim.test.js` | 500 answers against an unreliable mock (garbage replies, bogus forms and rows) at 25% and 50% wrong verdicts, plus 500 answers in the local build: no errors, never stuck, notebook bounded, repeats under 60% of items, course keeps moving |
 
 The mock recognises prompts by key phrases (`kind()` in `harness.js`); if you reword a prompt in `index.html`, update it there.
