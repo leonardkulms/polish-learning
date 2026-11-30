@@ -550,7 +550,7 @@ function apply(a,r){const s=cur.s;S.count++;S.vs=S.vs||{};vocabIn(s).forEach((_,
    if(r.ok&&!help&&!hit)q.okc=(q.okc||0)+1;
    if(r.ok&&!help&&!hit&&(has||ruleHit||q.okc>=2)){S.queue=S.queue.filter(x=>x!==q);S.mastered++;const inS=hasForm([s.pl,...(s.alts||[])],q.form);r.mastered=inS?`Powtórz geschafft: „${q.form}“ sitzt jetzt – ohne Hilfe.`:ruleHit?`Powtórz geschafft: Regel ${q.row} (${ROWS[q.row].label}) sitzt jetzt – ohne Hilfe.`:`Powtórz geschafft: der Fehler aus „${q.s0?q.s0.de:s.de}“ ist erledigt.`}else{q.tries++;q.due=S.count+GAP}}}
  if(!r.ok)r.errors.forEach(e=>enqueue(e,s,r));else if(help&&cur.type!=='rep')(s.focus||[]).forEach(([f,row])=>enqueue({right:f,row,wrong:''},s));
- srs(s,r);r.goal=S.today===GOAL;save();setTimeout(prefetch,50);renderRev();renderTable();phase='fix';if(r.ok||r.goal)chime(r.goal?[659,784,988,1319,1568]:r.mastered?[784,988,1175,1568]:[880,1319]);renderFix(a,r);renderTop();renderBook()}
+ srs(s,r);r.goal=S.today===GOAL;save();setTimeout(prefetch,50);renderRev();renderTable();phase='fix';if(r.ok||r.goal)chime(r.goal?'goal':r.mastered?'up':'ok');renderFix(a,r);renderTop();renderBook()}
 async function check(){if(busy||phase!=='write'||!cur||!cur.s)return;const t=$('#ans'),a=t.value.trim();if(!a){t.focus();return}
  unlock();busy=true;const b=$('#go');b.disabled=true;b.textContent='Prüfe …';let r=null;const m=localMatch(a,cur.s);
  if(m&&m.exact)r={ok:true,corrected:a,errors:[],note:'',by:'Musterlösung (kein Claude-Aufruf)'};
@@ -571,9 +571,13 @@ function say(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';
 if(hasTTS)try{speechSynthesis.getVoices()}catch(e){}
 let actx=null,snd=true;try{snd=localStorage.getItem('pisz-sound')!=='off'}catch(e){}
 function unlock(){if(!snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){actx=null}}
-function chime(notes){if(!snd||!actx)return;try{const t0=actx.currentTime+.02;notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.11;
- o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.45);
- o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+// Soft marimba-like pluck: fundamental + a quickly fading 4th partial (the wooden "tock"), short decay.
+// Notes are strummed (gap in seconds), not a two-tone doorbell.
+const SND={ok:[[784,988],.035],up:[[784,988,1175],.07],goal:[[587,740,880,1175],.08]};
+function chime(k){const c=SND[k];if(!c||!snd||!actx)return;try{const [notes,gap]=c,t0=actx.currentTime+.02,out=actx.createGain();out.gain.value=.5;out.connect(actx.destination);
+ notes.forEach((f,i)=>{const t=t0+i*gap,last=i===notes.length-1,len=last?.6:.35;
+  [[f,1,len],[f*4,.25,.07]].forEach(([hz,vol,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=hz;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3*vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)})})}catch(e){}}
 function listen(t){return `<div class="row lis"><span class="lab" style="margin:0">Anhören:</span><span lang="pl">${esc(t)}</span>${hasTTS?`<button class="b ghost say" data-t="${esc(t)}" aria-label="Vorlesen">▶ Vorlesen</button>`:''}</div>`}
 function msg(t){const m=$('#msg');if(m)m.textContent=t}
 function steps(){const rep=cur&&(cur.type==='rep'||cur.type==='rev');return `<div class="steps"><span class="st ${phase==='write'?'on':''}">Pisz · schreiben</span><span class="st ${phase==='fix'?'on':''}">Popraw · korrigieren</span><span class="st rep ${rep?'on':''}">Powtórz · wiederholen</span></div>`}
@@ -600,7 +604,7 @@ ${(CN[c.n]||[]).length?`<div class="cn"><b>Achtung, Deutsch:</b> ${CN[c.n].map(e
  bindGloss($('#sheet'),$('#gbar'));let right=0,answered=0;const qs=RQ[c.n]||[];
  document.querySelectorAll('.rqi').forEach(box=>{const q=qs[+box.dataset.k];box.querySelectorAll('.rqo').forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;answered++;unlock();
   const ok=+b.dataset.j===q[2];if(ok)right++;b.classList.add(ok?'ok':'no');if(!ok)box.querySelector(`.rqo[data-j="${q[2]}"]`).classList.add('ok');
-  if(answered===qs.length){const r=$('#rqres');r.hidden=false;r.textContent=right===qs.length?`Alles verstanden – ${right} von ${qs.length}.`:`${right} von ${qs.length} richtig. Lies die markierten Stellen noch einmal – oder tippe unbekannte Wörter an.`;if(right===qs.length)chime([880,1319])}})});
+  if(answered===qs.length){const r=$('#rqres');r.hidden=false;r.textContent=right===qs.length?`Alles verstanden – ${right} von ${qs.length}.`:`${right} von ${qs.length} richtig. Lies die markierten Stellen noch einmal – oder tippe unbekannte Wörter an.`;if(right===qs.length)chime('up')}})});
  document.querySelectorAll('.say').forEach(b=>b.onclick=()=>say(b.dataset.t));
  if($('#wfree'))$('#wfree').onclick=()=>renderWrite(c.n,()=>renderReading(c,next,back));
  $('#rdgo').onclick=()=>{S.read[c.n]=1;save();phase='write';if(end){renderTop();start();return}if(back){cur=back}else{help=false;cur={type:'new',s:next}}renderTask()}}
@@ -628,7 +632,7 @@ function checkListen(give){if(phase!=='write'||!cur||cur.type!=='listen')return;
  unlock();const ok=!give&&norm(a)===norm(s.pl),near=!ok&&!give&&norm(strip(a))===norm(strip(s.pl));
  S.lst=S.lst||{n:0,ok:0};S.lst.n++;if(ok&&!help)S.lst.ok++;S.lseen=[...(S.lseen||[]),s.pl].slice(-40);remember(s.pl);
  const t0=today();if(S.day!==t0){S.day=t0;S.today=0}S.today++;const goal=S.today===GOAL;save();phase='fix';
- if(ok||goal)chime(goal?[659,784,988,1319,1568]:[880,1319]);
+ if(ok||goal)chime(goal?'goal':'ok');
  const aw=a.split(/\s+/).filter(Boolean),cw=s.pl.split(/\s+/).filter(Boolean),[A,B]=lcs(aw.map(norm),cw.map(norm));
  $('#sheet').innerHTML=`<div class="pop"><p class="lab">Hören</p>
 ${ok?`<p class="verdict ok">Dobrze! Alles verstanden.</p>`:near?`<p class="verdict no">Fast – nur Sonderzeichen.</p>`:`<p class="verdict no">${give?'Lösung':'Popraw.'}</p>`}
@@ -665,7 +669,7 @@ Antworte nur mit JSON: {"corrected":"ganzer Text mit minimalen Korrekturen","err
  const errs=(Array.isArray(r.errors)?r.errors:[]).filter(e=>e&&typeof e.right==='string').map(e=>({wrong:String(e.wrong||''),right:e.right,rule:String(e.rule||''),row:ROWS[e.row]?e.row:null,pl:typeof e.pl==='string'?e.pl:'',de:typeof e.de==='string'?e.de:''}));
  const res={ok:!errs.length,corrected:r.corrected,errors:errs};S.count++;S.sinceRep=(S.sinceRep||0)+1;
  errs.forEach(e=>{if(e.pl&&e.de)enqueue(e,{de:e.de,pl:e.pl,alts:[],focus:[],ch},{corrected:r.corrected})});
- srs({pl:r.corrected,focus:[]},res);S.wrote=S.wrote||{};S.wrote[ch]=1;if(res.ok)S.correct++;save();phase='fix';if(res.ok)chime([784,988,1175,1568]);setTimeout(prefetch,50);
+ srs({pl:r.corrected,focus:[]},res);S.wrote=S.wrote||{};S.wrote[ch]=1;if(res.ok)S.correct++;save();phase='fix';if(res.ok)chime('up');setTimeout(prefetch,50);
  const aw=a.split(/\s+/).filter(Boolean),cw=r.corrected.split(/\s+/).filter(Boolean),[A,B]=lcs(aw.map(norm),cw.map(norm));
  $('#sheet').innerHTML=`<div class="pop"><p class="lab">Kapitel ${ch} · Freies Schreiben</p>
 ${res.ok?'<p class="verdict ok">Dobrze! Fehlerfrei.</p>':'<p class="verdict no">Popraw.</p>'}
@@ -780,7 +784,7 @@ function openRow(id){const r=ROWS[id];if(!r)return;tabCh=r.ch;hlRow=id;renderTab
 function renderMode(){$('#mode').textContent=LOCAL?'Prüfung: lokal im Browser, mit Musterlösung und Formtabellen':sample&&!aiOff?'Korrektur: Claude Haiku 5.5, Effort low'+(lastBy?' · zuletzt geantwortet: '+lastBy:''):'Korrektur: lokal gegen die Musterlösung'}
 $('#tbl').addEventListener('toggle',()=>{if($('#tbl').open&&phase==='write'&&cur&&cur.s&&!help){help=true;const r=$('.row');if(r&&!r.querySelector('.used'))r.insertAdjacentHTML('beforeend','<span class="used">Hilfe benutzt</span>')}});
 const sb=$('#snd'),sl=()=>{sb.textContent=snd?'Ton an':'Ton aus';sb.setAttribute('aria-pressed',String(snd))};sl();
-sb.onclick=()=>{snd=!snd;try{localStorage.setItem('pisz-sound',snd?'on':'off')}catch(e){}sl();if(snd){unlock();chime([880,1319])}};
+sb.onclick=()=>{snd=!snd;try{localStorage.setItem('pisz-sound',snd?'on':'off')}catch(e){}sl();if(snd){unlock();chime('ok')}};
 let armed=0;$('#reset').onclick=()=>{const b=$('#reset');if(Date.now()-armed<4000){S=blank();S.seen={};S.mem={};tabCh=1;save();renderTop();renderBook();renderTable();start();b.textContent='Fortschritt zurücksetzen';armed=0;return}
  armed=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armed>=3900)b.textContent='Fortschritt zurücksetzen'},4000)};
 
