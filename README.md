@@ -23,7 +23,7 @@ A translation drill for learning Polish from German:
 
 ## Chapter overview
 
-`kapitel.html` lists every chapter with its grammar rows (forms and rule), the "Achtung, Deutsch" notes, three example sentences and a collapsible vocabulary list with German glosses. It is generated from the course data by `tools/overview.js` (part of `build.sh`); `test/data.test.js` fails if it is stale. It marks the learner's current and finished chapters from the progress saved in the same browser.
+`kapitel.html` lists every chapter with its grammar rows (forms and rule), the "Achtung, Deutsch" notes, three example sentences and its vocabulary with German glosses (grammar left, vocabulary right; stacked on phones). It is generated from the course data by `tools/overview.js` (part of `build.sh`); `test/data.test.js` fails if it is stale. It marks the learner's current and finished chapters from the progress saved in the same browser.
 
 ## About page
 

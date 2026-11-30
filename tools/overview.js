@@ -40,11 +40,15 @@ const sections = C.map(c => {
 <summary><span class="num">Kapitel ${c.n}<span class="st" data-st></span></span><span class="tt" lang="pl">${esc(c.ti)}</span><span class="sub">${esc(c.sub)}</span></summary>
 <div class="body">
 <h3>Was drankommt</h3>
-<ol class="rows">${c.tb.map(([id, label, forms, rule]) => `<li><span class="id">${id}</span><div><b>${esc(label)}</b> <span lang="pl">${esc(forms)}</span><br>${esc(rule)}</div></li>`).join('')}</ol>
+<div class="cols">
+<div><h4>Grammatik</h4>
+<ol class="rows">${c.tb.map(([id, label, forms, rule]) => `<li><span class="id">${id}</span><div><b>${esc(label)}</b> <span lang="pl">${esc(forms)}</span><br>${esc(rule)}</div></li>`).join('')}</ol></div>
+<div><h4>Vokabeln (${words.length})</h4>
+<ul class="vo">${words.map(([v, g]) => `<li><span lang="pl">${esc(v)}</span><span>${esc(g)}</span></li>`).join('')}</ul></div>
+</div>
 ${(CN[c.n] || []).length ? `<div class="cn"><b>Achtung, Deutsch:</b><ul>${CN[c.n].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 <h3>Beispiele</h3>
 <ul class="ex">${ex.map(s => `<li><span lang="pl">${esc(s[1])}</span><small>${esc(s[0])}</small></li>`).join('')}</ul>
-<details class="vo"><summary>Vokabeln (${words.length})</summary><table>${words.map(([v, g]) => `<tr><td lang="pl">${esc(v)}</td><td>${esc(g)}</td></tr>`).join('')}</table></details>
 <p class="meta" data-tot="${c.s.length}">${c.s.length} Übungssätze · Lesetext mit ${c.rd.length} Sätzen</p>
 </div>
 </details>`;
@@ -98,10 +102,12 @@ h3{font-size:15px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04e
 [lang=pl]{color:var(--blue);font-weight:500}
 .cn{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;font-size:15px}.cn ul{margin:4px 0 0;padding-left:1.2em}
 .ex{margin:0;padding:0;list-style:none}.ex li{padding:4px 0}.ex small{display:block;color:var(--mute);font-size:14px}
-details.vo{margin-top:16px;border:1px solid var(--line);border-radius:10px}
-details.vo summary{cursor:pointer;padding:10px 14px;font-weight:700;min-height:44px}
-details.vo table{width:100%;border-collapse:collapse;font-size:15px}
-details.vo td{padding:7px 14px;border-top:1px solid var(--line);vertical-align:top}details.vo td:first-child{width:45%}
+.cols{display:grid;gap:4px 28px}
+h4{margin:6px 0 2px;font-size:15px}
+ul.vo{margin:0;padding:0;list-style:none;font-size:15px}
+ul.vo li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}ul.vo li:first-child{border-top:0}
+ul.vo li span:last-child{text-align:right;color:var(--mute)}
+@media(min-width:700px){.cols{grid-template-columns:3fr 2fr}.top .in,.wrap{max-width:980px}}
 .meta{margin:12px 0 0;font-size:14px;color:var(--mute)}
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
 </style>
