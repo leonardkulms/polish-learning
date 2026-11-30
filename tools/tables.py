@@ -71,6 +71,9 @@ for lem,ch in sorted(lch.items(),key=lambda x:(x[1],x[0])):
         if m_:
             past=[mag+'em',f_+'m',mag+'eś',f_+'ś',m_,f_,n_,pv+'śmy',pn+'śmy',pv+'ście',pn+'ście',pv,pn] if f_ else []
         tab={'t':'v','inf':P('inf'),'pres':[P('fin.'+str(i)) for i in range(6)],'fut':[P('fut.'+str(i)) for i in range(6)] if vt.get('fut.0') else [],'past':past,'impt':[P('impt.1'),P('impt.3'),P('impt.4')] if vt.get('impt.1') else []}
+    if tab and tab.get('t')=='v':
+        for f in tab.get('past',[]):
+            if f:F[f.lower()].add(len(L))
     L.append([lem,ch,tab])
 # form map: compress indices
 Fm={f:sorted(v) for f,v in F.items()}

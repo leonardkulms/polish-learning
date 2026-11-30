@@ -9,8 +9,9 @@ PLCASE={'nom':9,'acc':9,'gen':11,'inst':18,'loc':99,'dat':99,'voc':99}
 def tagch(tag,lemma):
     p=tag.split(':');pos=p[0]
     if pos in('ign','interp'):return 99
-    if pos in('ger','pact','ppas','pcon','pant','impt','imps','siebie','winien','brev','burk','xxx'):return 99
-    if pos=='fin': return 99 if 'perf' in p else 3
+    if pos in('ger','pact','ppas','pcon','pant','imps','siebie','winien','brev','burk','xxx'):return 99
+    if pos=='impt':return 22
+    if pos=='fin': return 21 if 'perf' in p else 3
     if pos in('praet','aglt'):return 12
     if pos=='bedzie':return 17
     if pos=='inf':return 4
@@ -43,7 +44,8 @@ for c in C:
     texts=[x[1] for x in c['s']]+[a for x in c['s'] for a in x[2]]+[r[0] for r in c.get('rd',[])]+[c['vo']]
     for t in texts:
         for w in tok(t): note(w,c['n'])
-print('course lemmas:',len(lch))
+MAXCH=max(c['n'] for c in C)
+print('course lemmas:',len(lch),'chapters:',MAXCH)
 # 2) token chapter: min over analyses of max(lemma ch, tag ch)
 def wch(w):
     an=m.analyse(w)
@@ -71,10 +73,10 @@ for did,g in byde.items():
         ws=tok(pl)
         if not(2<=len(ws)<=12) or re.search(r'\d',pl) or re.search(r'\d',g['de']):continue
         ch=max(wch(w) for w in ws)
-        if ch<=18 and (best is None or ch<best[0]): best=(ch,pl,pid)
+        if ch<=MAXCH and (best is None or ch<best[0]): best=(ch,pl,pid)
     if best and best[1] not in seenpl:
         seenpl.add(best[1])
         out.append({'ch':best[0],'de':g['de'],'pl':best[1],'alts':[x for x in g['pl'] if x!=best[1]],'id':best[2],'did':did})
-print('Tatoeba sentences at level <=18:',len(out))
+print('Tatoeba sentences at course level:',len(out))
 print(collections.Counter(o['ch'] for o in out))
 json.dump({'lch':lch,'tat':out},open('build/stage1.json','w'),ensure_ascii=False)

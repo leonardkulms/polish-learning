@@ -8,12 +8,12 @@ A translation drill for learning Polish from German, built on the Doctrina metho
 
 ## What's inside
 
-- **18 chapters covering A1**: *być* and gender, adjectives, present-tense verb groups, the accusative, genitive, instrumental and locative, plural, modal verbs and *się*, numbers and time, past tense, *pan/pani*, dative, *jechać/jeździć* and days of the week, pronouns and *wiedzieć/umieć/znać*, future with *będę* and months, shopping (genitive and instrumental plural). About 190 sentences, each with a grammar table and word list.
+- **22 chapters covering A1 and the start of A2**: *być* and gender, adjectives, present-tense verb groups, the accusative, genitive, instrumental and locative, plural, modal verbs and *się*, numbers and time, past tense, *pan/pani*, dative, *jechać/jeździć* and days of the week, pronouns and *wiedzieć/umieć/znać*, future with *będę* and months, shopping (genitive and instrumental plural), double negation and frequent small words, *swój* and *u/od/przez*, verb aspect, imperative. About 260 sentences, each with a grammar table and word list.
 - **A reading text at the start of every chapter**, written only with that chapter's grammar and vocabulary, with tap-a-word glosses (base form + German meaning) and three comprehension questions.
 - **Spaced review**: every grammar row gets a schedule (1 → 3 → 7 → 16 → 35 … days). While rows are due, every third sentence is a mixed review sentence.
 - **Error notebook**: short-term repeats of each missed form.
 - **Inflection tables**: a "Formen" button after a mistake shows the word's full table (SGJP/Morfeusz data).
-- **Real sentences from Tatoeba**: 1,736 Polish–German pairs filtered to the course level by vocabulary and grammar.
+- **Real sentences from Tatoeba**: 2,439 Polish–German pairs filtered to the course level by vocabulary and grammar.
 - **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
 - **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
