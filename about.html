@@ -9,114 +9,52 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f4f1ec,#0f1114);--paper:light-dark(#ffffff,#171a1f);--grid:light-dark(#dfe7f1,#232832);
---ink:light-dark(#17181c,#e9eaee);--mute:light-dark(#5d6270,#9aa0ad);--blue:light-dark(#2340a8,#9db3ff);
---red:light-dark(#d21f3c,#ff6178);--redbg:light-dark(#fde8eb,#3a1820);--line:light-dark(#e4e1db,#2a2e36)}
+--bg:light-dark(#f4f1ec,#0f1114);--paper:light-dark(#ffffff,#171a1f);--ink:light-dark(#17181c,#e9eaee);--mute:light-dark(#5d6270,#9aa0ad);
+--blue:light-dark(#2340a8,#9db3ff);--red:light-dark(#d21f3c,#ff6178);--line:light-dark(#e4e1db,#2a2e36)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
 a{color:var(--blue)}
 .top{background:#c81d36;color:#fff;padding:0 max(4vw,12px)}
-.top .in,.wrap{max-width:720px;margin:0 auto}
+.top .in,.wrap{max-width:680px;margin:0 auto}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
 .bar a{color:#fff;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.01em}
 .bar a.back{font-weight:500;font-size:15px;padding:8px 12px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
-.wrap{padding:28px max(4vw,16px) 60px}
-h1{font-size:30px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
-h2{font-size:22px;line-height:1.25;margin:40px 0 12px}
-h3{font-size:17px;margin:22px 0 4px}
-.lead{font-size:19px;color:var(--mute);margin:0 0 8px}
-.steps{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
-.steps li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.steps b{display:block;font-family:Caveat,cursive;font-size:30px;line-height:1;color:var(--red);margin-bottom:4px}
-.why{margin:0;padding:0;list-style:none}
-.why li{padding:12px 0;border-top:1px solid var(--line)}
-.why li:first-child{border-top:0}
-.why strong{display:block}
-.no{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px 18px 16px;margin-top:12px}
-.no ul{margin:4px 0 0;padding-left:1.2em}.no li{margin:4px 0}
+.wrap{padding:28px max(4vw,16px) 48px}
+h1{font-size:28px;line-height:1.15;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:20px;margin:32px 0 8px}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.steps b{display:block;font-family:Caveat,cursive;font-size:28px;line-height:1;color:var(--red);margin-bottom:2px}
+ul.no{margin:0;padding-left:1.2em}.no li{margin:6px 0}
 [lang=pl]{color:var(--blue);font-weight:500}
-.note{border-left:3px solid var(--red);background:var(--redbg);padding:10px 14px;margin:16px 0}
-.foot{margin-top:40px;font-size:14px;color:var(--mute)}
+.foot{margin-top:32px;font-size:14px;color:var(--mute)}
 @media(min-width:620px){.steps{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in bar"><a href="index.html">Pisz. Popraw. Powtórz.</a><a class="back" href="index.html">Zur Übung</a></div></header>
 <main class="wrap">
-<h1>Wie diese App unterrichtet – und was sie (noch) nicht kann</h1>
-<p class="lead">Du lernst Polnisch, indem du selbst Sätze schreibst. Jeder Fehler wird zu Übungsmaterial, bis er nicht mehr passiert.</p>
-
+<h1>So lernst du hier</h1>
 <ol class="steps">
-<li><b>Pisz.</b> Du übersetzt einen deutschen Satz ins Polnische – nur mit Grammatik, die du schon kennst.</li>
-<li><b>Popraw.</b> Fehler werden sofort korrigiert: welches Wort, welche Form, die Regel in einem Satz und die Zeile der Grammatiktabelle.</li>
-<li><b>Powtórz.</b> Jeder Fehler kommt in neuen Sätzen zurück, bis du ihn ohne Hilfe richtig schreibst.</li>
+<li><b>Pisz.</b> Du schreibst jeden Satz selbst – nur mit Grammatik, die du schon kennst.</li>
+<li><b>Popraw.</b> Jeder Fehler wird sofort korrigiert, mit der Regel dahinter.</li>
+<li><b>Powtórz.</b> Fehler kommen in neuen Sätzen zurück, bis du sie ohne Hilfe richtig schreibst.</li>
 </ol>
 
-<h2>Die Lernphilosophie</h2>
-<ul class="why">
-<li><strong>Selbst schreiben statt wiedererkennen.</strong> Wer einen Satz selbst bilden muss, holt Wörter und Endungen aktiv aus dem Gedächtnis. Das bleibt besser hängen als Ankreuzen oder Mitlesen. Deshalb gibt es beim Schreiben keine Auswahlantworten.</li>
-<li><strong>Nur Grammatik, die du schon kennst.</strong> Jeder Satz nutzt nur, was bis zum aktuellen Kapitel dran war. So ist jeder Fehler einer, den du hättest vermeiden können – und die Korrektur kann auf eine konkrete Regel zeigen statt auf „klingt komisch“.</li>
-<li><strong>Genaue Korrektur, sofort.</strong> Nicht nur „falsch“, sondern zum Beispiel <span lang="pl">brat</span> → <span lang="pl">brata</span>: „Richtiges Wort, falsche Form – hier: Akkusativ Singular“, dazu die Regel und die Tabellenzeile.</li>
-<li><strong>Deine Fehler sind der Lehrplan.</strong> Das Fehlerheft entscheidet mit, was als Nächstes kommt. Ein Fehler gilt erst als erledigt, wenn du die Form in einem <em>anderen</em> Satz ohne Hilfe richtig schreibst – nicht, wenn du dir einen Satz gemerkt hast.</li>
-<li><strong>Hilfe ist erlaubt, zählt aber nicht.</strong> Grammatiktabelle öffnen oder Lösung ansehen ist jederzeit in Ordnung. Solche Sätze gelten nur nicht als gekonnt, und ihre Formen kommen wieder.</li>
-<li><strong>Verteilte Wiederholung.</strong> Jede Zeile der Grammatiktabelle hat ihren eigenen Plan: Sie kommt nach 1, 3, 7, 16, 35, 80 und 180 Tagen wieder dran, gemischt mit anderen Regeln. Ein Fehler setzt sie auf morgen zurück.</li>
-<li><strong>Erst lesen, dann schreiben.</strong> Jedes Kapitel beginnt mit einem kurzen Text in genau dieser Grammatik, mit drei Verständnisfragen. Ein Wort antippen zeigt Grundform und Bedeutung.</li>
-<li><strong>Alle Personen, nicht nur „ich“ und „er“.</strong> Das Verb-Training merkt sich, welche Formen du selten geübt hast – <span lang="pl">wy</span> und <span lang="pl">oni</span> kommen genauso dran wie <span lang="pl">ja</span>.</li>
-<li><strong>Echte Sätze.</strong> Neben den Kurssätzen kommen Sätze von <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, die Menschen tatsächlich geschrieben haben – gefiltert auf deinen Stand.</li>
-<li><strong>Für Deutschsprachige gemacht.</strong> Die Hinweise „Achtung, Deutsch!“ zeigen typische Fallen, etwa dass „kein“ im Polnischen den Genitiv verlangt: <span lang="pl">Nie mam kawy.</span></li>
-<li><strong>Wenig, aber jeden Tag.</strong> Das Tagesziel sind 15 Sätze. Regelmäßige kurze Einheiten bringen mehr als seltene lange.</li>
-</ul>
-
 <h2>Was die App (noch) nicht kann</h2>
-<p style="margin:0">Sie trainiert Grammatik und Satzbau beim Schreiben. Für alles andere brauchst du zusätzliche Quellen.</p>
-
-<div class="no">
-<h3>Sprechen und Aussprache</h3>
-<ul>
-<li>Kein Sprechtraining und keine Bewertung deiner Aussprache.</li>
-<li>Vorlesen nutzt die Computerstimme deines Geräts. Die klingt unterschiedlich gut, und manche Geräte haben keine polnische Stimme.</li>
+<ul class="no">
+<li>Sprechen, Aussprache und echte Gespräche.</li>
+<li>Grammatik über A1 und den Anfang von A2 hinaus, z. B. Konditional (<span lang="pl">chciałbym</span>) oder Steigerung (<span lang="pl">lepszy</span>).</li>
+<li data-local hidden>Ohne KI wird mit gespeicherten Lösungen verglichen; nicht jede richtige Alternative wird erkannt. Dafür gibt es „War richtig“.</li>
+<li data-ai>Die Korrektur macht eine KI, die sich manchmal irrt. Dafür gibt es „War richtig“.</li>
+<li>Die Inhalte sind noch nicht von Muttersprachlern geprüft. <a href="https://github.com/leonardkulms/polish-learning/issues" rel="noopener">Fehler melden</a></li>
 </ul>
 
-<h3>Hören und Gespräche</h3>
-<ul>
-<li>Der Hörmodus ist ein Diktat bekannter Sätze mit Computerstimme. Natürliches Sprechtempo, Umgangssprache und echte Stimmen fehlen.</li>
-<li>Keine Dialoge und kein spontanes Antworten: Die App übt Sätze, keine Unterhaltungen.</li>
-</ul>
-
-<h3>Prüfen und freies Schreiben</h3>
-<ul data-local hidden>
-<li>Diese Version prüft ohne KI: Deine Antwort wird mit gespeicherten Lösungen verglichen. Andere Wortstellung und weggelassene Pronomen werden erkannt, andere richtige Formulierungen oft nicht. Dafür gibt es den Knopf „War richtig“.</li>
-<li>Die Erklärungen kommen aus Regeln und Formtabellen, nicht aus einem Verständnis deines Satzes.</li>
-<li>Freies Schreiben mit Korrektur gibt es nur in der Version mit Claude-KI.</li>
-</ul>
-<ul data-ai>
-<li>Die Korrektur übernimmt ein kleines KI-Modell (Claude Haiku). Es irrt sich manchmal; wenn du sicher bist, dass deine Antwort stimmt, tippe „War richtig“.</li>
-<li>Freies Schreiben wird korrigiert, aber nur auf Fehler – nicht auf Stil oder Natürlichkeit.</li>
-</ul>
-
-<h3>Grammatik und Wortschatz</h3>
-<ul>
-<li>Abgedeckt: Niveau A1 bis Anfang A2 in 22 Kapiteln – rund 260 Kurssätze und gut 300 Grundwörter, dazu etwa 2.400 Tatoeba-Sätze.</li>
-<li>Noch nicht dabei: Steigerung (<span lang="pl">lepszy, najlepszy</span>), Konditional (<span lang="pl">chciałbym</span> – „ich hätte gern“), Bewegungsverben mit Vorsilben (<span lang="pl">przyjść, wyjść, pójść</span>), Relativsätze mit <span lang="pl">który</span>, Nebensätze mit <span lang="pl">jeśli</span> und <span lang="pl">żeby</span>, der Vokativ (<span lang="pl">mamo!</span>) und Datumsangaben.</li>
-<li>Der Aspekt (<span lang="pl">czytać – przeczytać</span>) kommt nur als Einstieg vor, obwohl er im Polnischen überall steckt.</li>
-<li>Themen sind Alltag, Familie, Arbeit, Einkaufen und Verkehr. Umgangssprache und Fachwortschatz fehlen.</li>
-</ul>
-
-<h3>Inhalt und Technik</h3>
-<ul>
-<li>Die Kursinhalte wurden mit Hilfe von KI geschrieben und sind noch nicht von Muttersprachlern geprüft. Fehler gern als <a href="https://github.com/leonardkulms/polish-learning/issues" rel="noopener">Hinweis auf GitHub</a> melden.</li>
-<li>Ausgangssprache ist nur Deutsch.</li>
-<li data-local hidden>Kein Abgleich zwischen Geräten – sichere deinen Fortschritt als Datei, wenn du das Gerät wechselst.</li>
-</ul>
-</div>
-
-<div class="note"><strong>Gut kombinieren mit:</strong> polnischen Podcasts, Serien mit Untertiteln und Gesprächen mit Menschen – für Hören, Aussprache und Sprechen, also genau das, was hier fehlt.</div>
-
-<p class="foot">Die Methode ist angelehnt an <a href="https://stobaeus.ai/method/" rel="noopener">Doctrina</a>. Sätze von Tatoeba.org (CC BY 2.0 FR), Formen aus SGJP/Morfeusz (BSD-Lizenz). <a href="index.html">Zurück zur Übung</a></p>
+<p class="foot">Sätze von Tatoeba.org (CC BY 2.0 FR), Formen aus SGJP/Morfeusz (BSD-Lizenz). <a href="index.html">Zurück zur Übung</a></p>
 </main>
 <script>
-// Static build (window.PISZ_LOCAL, set by tools/site.js) shows the no-AI notes; the Claude artifact shows the AI ones.
+// Static build (window.PISZ_LOCAL, set by tools/site.js) shows the no-AI note; the Claude artifact shows the AI one.
 {const local=!!window.PISZ_LOCAL;document.querySelectorAll('[data-local]').forEach(e=>e.hidden=!local);document.querySelectorAll('[data-ai]').forEach(e=>e.hidden=local)}
 </script>
 </body>

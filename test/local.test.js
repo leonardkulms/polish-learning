@@ -154,7 +154,7 @@ test('about page: linked from the app, shows the notes for the right version', a
     const vis = sel => [...d.window.document.querySelectorAll(sel)].filter(e => !e.hidden).length;
     assert.ok(vis('[data-local]') > 0 === local, 'no-AI notes ' + (local ? 'shown' : 'hidden'));
     assert.ok(vis('[data-ai]') > 0 === !local, 'AI notes ' + (local ? 'hidden' : 'shown'));
-    assert.match(d.window.document.body.textContent, /Die Lernphilosophie[\s\S]*Was die App \(noch\) nicht kann/);
+    assert.match(d.window.document.body.textContent, /So lernst du hier[\s\S]*Was die App \(noch\) nicht kann/);
     d.window.close();
   }
 });

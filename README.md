@@ -1,6 +1,6 @@
 # Pisz · Popraw · Powtórz – Polish A1 trainer
 
-A translation drill for learning Polish from German, built on the Doctrina method:
+A translation drill for learning Polish from German:
 
 1. **Pisz** (write): translate a German sentence into Polish, using only grammar you have already met.
 2. **Popraw** (correct): every mistake is corrected with a one-line rule and the exact row of the grammar table.
@@ -21,7 +21,7 @@ A translation drill for learning Polish from German, built on the Doctrina metho
 
 ## About page
 
-`about.html` explains the learning approach and what the app does not cover yet (speaking, real listening, conversation, grammar beyond early A2, unreviewed content). It is linked from the header and the footer and shows the notes for the version it runs in (static or Claude).
+`about.html` explains the learning approach in three steps and what the app does not cover yet (speaking, grammar beyond early A2, limits of the checking, unreviewed content). It is linked from the header and the footer and shows the notes for the version it runs in (static or Claude).
 
 ## Two versions
 
