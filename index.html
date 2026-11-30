@@ -24,12 +24,26 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.top{background:#c81d36;color:#fff;padding:22px max(5vw,16px) 26px}
+.top{position:sticky;top:0;z-index:5;background:#c81d36;color:#fff;padding:0 max(4vw,12px)}
 .top .in,.wrap{max-width:820px;margin:0 auto}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top.open{position:relative}
+.bar{display:flex;align-items:center;gap:12px;min-height:50px}
+.brand{display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;padding:6px 0;min-height:44px;text-align:left;flex:1 1 auto;min-width:0}
+.brand:focus-visible{outline:2px solid #fff;outline-offset:2px}
+h1{font-size:19px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1 span{font-weight:400;opacity:.75}
-.top p{margin:10px 0 0;max-width:62ch;opacity:.92}
-.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px}
+.chev{flex:none;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);margin:-4px 2px 0;opacity:.8;transition:transform .2s}
+.brand[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:4px}
+.mini{display:flex;gap:6px;flex:none}
+.mini span{display:flex;align-items:baseline;gap:4px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.16);font-size:13px;white-space:nowrap}
+.mini b{font-size:14px}.mini small{font-size:inherit}
+.more{padding:2px 0 16px}
+.top p{margin:0;max-width:62ch;opacity:.92;font-size:15px}
+.prog{display:block;height:3px;margin:0 calc(-1*max(4vw,12px));background:rgba(255,255,255,.22)}
+.prog::after{content:"";display:block;height:100%;width:var(--p,0%);background:#fff;transition:width .4s}
+@media(max-width:520px){.bar{gap:8px}h1{font-size:15.5px}h1 span{display:none}.chev{width:7px;height:7px}.mini{gap:4px}.mini span{font-size:12px;padding:2px 7px}.mini b{font-size:13px}.mini span:nth-child(2){display:none}}
+@media(max-width:375px){.mini small{display:none}}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
 .stats b{font-size:18px;display:block;line-height:1.1}
 .wrap{padding:0 max(4vw,12px) 60px}
 .chs{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 14px;scroll-snap-type:x proximity}
@@ -118,11 +132,14 @@ tr.hl td{background:var(--redbg)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="in">
-<h1>Pisz. Popraw. Powtórz. <span>Polnisch</span></h1>
+<header class="top"><div class="in bar">
+<button class="brand" id="hdr" aria-expanded="false" aria-controls="more"><h1>Pisz. Popraw. Powtórz.<span> Polnisch</span></h1><i class="chev" aria-hidden="true"></i></button>
+<div class="mini" id="mini" aria-label="Heute"></div>
+</div>
+<div class="in more" id="more" hidden>
 <p>Du übersetzt deutsche Sätze ins Polnische, mit nichts als dem, was du schon gelernt hast. Fehler werden sofort korrigiert, mit der Regel in einem Satz und der genauen Zeile der Grammatiktabelle. Jeder Fehler kommt in einem neuen Satz zurück, bis du ihn ohne Hilfe richtig schreibst.</p>
 <div class="stats" id="stats"></div>
-</div></header>
+</div><i class="prog" id="prog" aria-hidden="true"></i></header>
 <main class="wrap">
 <nav class="chs" id="chs" aria-label="Kapitel"></nav>
 <div class="modes" role="tablist" aria-label="Übungsart"><button role="tab" data-m="write">Schreiben</button><button role="tab" data-m="listen">Hören</button></div>
@@ -623,6 +640,8 @@ function renderDone(){const c=C[S.ch-1],nx=C[S.ch];phase='done';
  $('#rc').onclick=()=>{c.s.forEach((_,i)=>delete S.done[c.n+'.'+i]);save();renderTop();start()}}
 function renderTop(){const pct=S.count?Math.round(S.correct/S.count*100):0;
  const td=S.day===today()?S.today:0,nd=dueRows().length;
+ $('#mini').innerHTML=`<span title="Sätze heute"><b>${Math.min(td,GOAL)}/${GOAL}</b><small>heute</small></span><span title="Regeln fällig"><b>${nd}</b><small>fällig</small></span><span title="im Fehlerheft"><b>${S.queue.length}</b><small>offen</small></span>`;
+ {const pg=$('#prog');if(pg)pg.style.setProperty('--p',Math.min(100,Math.round(td/GOAL*100))+'%')}
  $('#stats').innerHTML=`<span><b>${Math.min(td,GOAL)}/${GOAL}</b>heute</span><span><b>${nd}</b>Regeln fällig</span><span><b>${S.count}</b>Sätze geschrieben</span><span><b>${pct}%</b>auf Anhieb richtig</span><span><b>${S.queue.length}</b>im Fehlerheft</span><span><b>${S.mastered}</b>Fehler ausgemerzt</span>`;
  $('#chs').innerHTML=C.map(c=>{const d=c.s.filter((_,i)=>S.done[c.n+'.'+i]).length;return `<button class="ch" data-n="${c.n}" aria-current="${c.n===S.ch}"><small>Kapitel ${c.n} · ${d}/${c.s.length}</small><strong>${esc(c.ti)}</strong><small>${esc(c.sub)}</small><i style="--p:${Math.round(d/c.s.length*100)}%"></i></button>`}).join('');
  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>setCh(+b.dataset.n));
@@ -648,6 +667,9 @@ sb.onclick=()=>{snd=!snd;try{localStorage.setItem('pisz-sound',snd?'on':'off')}c
 let armed=0;$('#reset').onclick=()=>{const b=$('#reset');if(Date.now()-armed<4000){S=blank();S.seen={};S.mem={};tabCh=1;save();renderTop();renderBook();renderTable();start();b.textContent='Fortschritt zurücksetzen';armed=0;return}
  armed=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armed>=3900)b.textContent='Fortschritt zurücksetzen'},4000)};
 
+{const hb=$('#hdr'),mo=$('#more');let open=false;try{open=localStorage.getItem('pisz-hdr')==='open'}catch(e){}
+ const setH=v=>{open=v;hb.setAttribute('aria-expanded',String(v));hb.closest('header').classList.toggle('open',v);mo.hidden=!v;mo.style.display=v?'block':'none';try{localStorage.setItem('pisz-hdr',v?'open':'closed')}catch(e){}};
+ setH(open);hb.onclick=()=>setH(!open)}
 renderTop();renderBook();renderTable();renderMode();renderModes();start();
 
 /* ---------- capabilities ---------- */
