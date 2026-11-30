@@ -19,6 +19,10 @@ A translation drill for learning Polish from German, built on the Doctrina metho
 - **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
 - **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
+## About page
+
+`about.html` explains the learning approach and what the app does not cover yet (speaking, real listening, conversation, grammar beyond early A2, unreviewed content). It is linked from the header and the footer and shows the notes for the version it runs in (static or Claude).
+
 ## Two versions
 
 The same `index.html` runs in two ways:
