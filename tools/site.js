@@ -33,9 +33,9 @@ fs.writeFileSync(path.join(out, 'fonts', 'fonts.css'), css);
 const fontLinks = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link href="https:\/\/fonts\.googleapis\.com[^"]+" rel="stylesheet">/;
 const ICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#c81d36"/><text x="16" y="23" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">P</text></svg>')}">`;
 const DESC = '<meta name="description" content="Polnisch lernen durch Übersetzen: Pisz, Popraw, Powtórz. Läuft komplett im Browser, ohne Konto und ohne Tracking.">';
-for (const page of ['index.html', 'about.html']) {
+for (const page of ['index.html', 'about.html', 'kapitel.html']) {
   let html = fs.readFileSync(path.join(ROOT, page), 'utf8');
-  if (!fontLinks.test(html)) throw new Error('Google Fonts links not found in ' + page);
+  if (!fontLinks.test(html)) throw new Error('Google Fonts links not found in ' + page + (page === 'kapitel.html' ? ' – run node tools/overview.js' : ''));
   html = html.replace(fontLinks, '<link rel="stylesheet" href="fonts/fonts.css">');
   html = html.replace('</head>', ICON + '\n' + DESC + '\n<script>window.PISZ_LOCAL=true</script>\n</head>');
   if (/fonts\.g(oogleapis|static)\.com/.test(html)) throw new Error('third-party font URL left in ' + page);

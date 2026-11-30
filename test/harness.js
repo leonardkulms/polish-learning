@@ -97,11 +97,8 @@ async function boot(opts = {}) {
   return {dom, w, $, $$, text, st, answer, next, prompts, errors, spoken, close: () => { closed = true; w.close(); }};
 }
 
-// Course data straight from index.html (same extraction as tools/dump.js).
-function courseData() {
-  const s = HTML.match(/<script>\n\{\n([\s\S]*?\nconst ROWS=\{\};[^\n]*)/)[1];
-  return eval(s + ';({C,RD,GL,RQ,WT,CN,ROWS})');
-}
+// Course data straight from index.html (shared with tools/).
+const courseData = () => require('../tools/course.js')();
 
 // Reference Polish for a German prompt from the course or Tatoeba (null for generated items).
 let SOL = null;

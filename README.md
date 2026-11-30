@@ -19,6 +19,10 @@ A translation drill for learning Polish from German:
 - **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
 - **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
+## Chapter overview
+
+`kapitel.html` lists every chapter with its grammar rows (forms and rule), the "Achtung, Deutsch" notes, three example sentences and a collapsible vocabulary list with German glosses. It is generated from the course data by `tools/overview.js` (part of `build.sh`); `test/data.test.js` fails if it is stale. It marks the learner's current and finished chapters from the progress saved in the same browser.
+
 ## About page
 
 `about.html` explains the learning approach in three steps and what the app does not cover yet (speaking, grammar beyond early A2, limits of the checking, unreviewed content). It is linked from the header and the footer and shows the notes for the version it runs in (static or Claude).

@@ -135,7 +135,7 @@ test('site build: local flag, self-hosted fonts, no third-party URLs', () => {
   assert.ok(!/fonts\.g(oogleapis|static)\.com/.test(html));
   const css = fs.readFileSync(path.join(out, 'fonts/fonts.css'), 'utf8');
   for (const f of css.matchAll(/url\(\.\/([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(out, 'fonts', f[1])), f[1]);
-  for (const f of ['lex.json', 'tat.json', '.nojekyll', 'about.html']) assert.ok(fs.existsSync(path.join(out, f)), f);
+  for (const f of ['lex.json', 'tat.json', '.nojekyll', 'about.html', 'kapitel.html']) assert.ok(fs.existsSync(path.join(out, f)), f);
   const about = fs.readFileSync(path.join(out, 'about.html'), 'utf8');
   assert.match(about, /window\.PISZ_LOCAL=true/);
   assert.ok(!/fonts\.g(oogleapis|static)\.com/.test(about), 'about.html has no Google Fonts');
@@ -146,6 +146,7 @@ test('about page: linked from the app, shows the notes for the right version', a
   const a = await boot({local: true, sample: null});
   assert.ok(a.$('#more a[href="about.html"]'), 'header link');
   assert.ok(a.$('.foot a[href="about.html"]'), 'footer link');
+  assert.ok(a.$('#more a[href="kapitel.html"]') && a.$('.foot a[href="kapitel.html"]'), 'chapter overview links');
   a.close();
   const {JSDOM} = require('jsdom');
   const html = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');

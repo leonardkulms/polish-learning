@@ -91,3 +91,14 @@ test('tat.json: chapter-tagged Tatoeba pairs with ids', () => {
   assert.equal(ids.size, tat.length, 'duplicate Tatoeba id');
   for (let c = 1; c <= 8; c++) assert.ok(tat.some(t => t[0] === c), 'no Tatoeba sentence for chapter ' + c);
 });
+
+test('kapitel.html is up to date with the course and glosses every word', () => {
+  const tmp = path.join(require('os').tmpdir(), 'kapitel-' + process.pid + '.html');
+  require('child_process').execFileSync('node', [path.join(ROOT, 'tools/overview.js'), tmp], {stdio: 'pipe'});  // throws if a word has no gloss
+  const fresh = fs.readFileSync(tmp, 'utf8'); fs.rmSync(tmp);
+  assert.ok(fresh === fs.readFileSync(path.join(ROOT, 'kapitel.html'), 'utf8'), 'kapitel.html is stale – run node tools/overview.js');
+  for (const c of C) {
+    assert.ok(fresh.includes(`id="k${c.n}"`), 'section for chapter ' + c.n);
+    for (const [id] of c.tb) assert.ok(fresh.includes(`<span class="id">${id}</span>`), 'row ' + id);
+  }
+});
