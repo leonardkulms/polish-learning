@@ -1,5 +1,7 @@
 # Pisz · Popraw · Powtórz – Polish A1 trainer
 
+**Live:** https://polnisch.byleo.xyz (static, AI-free version)
+
 A translation drill for learning Polish from German:
 
 1. **Pisz** (write): translate a German sentence into Polish, using only grammar you have already met.
@@ -59,6 +61,10 @@ cd _site && python3 -m http.server 8000
 
 `.github/workflows/pages.yml` runs the fast tests, builds `_site/` and deploys it on every push to `main`.
 One-time setup: repository **Settings → Pages → Source: GitHub Actions**.
+
+The site is served at `polnisch.byleo.xyz`: a CNAME record `polnisch → leonardkulms.github.io` at Cloudflare, set to
+**DNS only** (with the Cloudflare proxy on, GitHub cannot issue the certificate and Cloudflare would see every visitor's IP,
+which the privacy section rules out). `byleo.xyz` is verified in the GitHub account settings.
 
 ### Claude artifact
 
