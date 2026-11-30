@@ -76,6 +76,21 @@ test('no spoilers: episode text hidden in the vocabulary panel until the chapter
   a.close();
 });
 
+test('migration v2: ticks from the old chapters 1–3 are cleared, chapter 4+ and the notebook stay', async () => {
+  const a = await boot({sample: null, local: true, state: state({sv: 1, ch: 6, done: doneUpTo(5, 12), read: {1: 1, 2: 1, 3: 1, 4: 1, 5: 1}, count: 80})});
+  const S = a.st() || {};
+  const cards = a.$$('#chs .ch small:first-child').map(x => x.textContent);
+  assert.match(cards[0], /neue Episode/); assert.match(cards[2], /neue Episode/); assert.match(cards[3], /12\/12/);
+  a.$$('#chs .ch')[0].click(); await wait();
+  assert.match(a.text('.lab'), /Kapitel 1 · Geschichte: Ankunft in Krakau · Satz 1 von 13/);
+  const T = a.st();
+  assert.equal(T.sv, 2);
+  assert.ok(!Object.keys(T.done).some(k => /^[123]\./.test(k)), 'old ticks in chapters 1–3 gone');
+  assert.ok(T.done['4.0'] && T.done['5.11'], 'chapters 4–5 kept');
+  assert.ok(!T.read[1] && T.read[4], 'episode reading pending, old reading texts kept');
+  a.close();
+});
+
 test('migration: an old chapter-2 position restarts the new episode, other progress stays', async () => {
   const done = doneUpTo(1, 11); for (let i = 0; i < 6; i++) done['2.' + i] = 1;
   const a = await boot({sample: null, local: true, state: state({sv: 0, ch: 2, done, read: {1: 1, 2: 1}, count: 30,
@@ -83,8 +98,8 @@ test('migration: an old chapter-2 position restarts the new episode, other progr
   assert.match(a.text('.lab'), /Kapitel 2 · Geschichte: Kasias Wohnung · Satz 1 von 13/);
   await a.answer('To jest moje mieszkanie.');
   const S = a.st();
-  assert.equal(S.sv, 1);
-  assert.ok(S.done['1.0'] && S.done['1.10'], 'chapter 1 progress kept');
+  assert.equal(S.sv, 2);
+  assert.ok(!S.done['1.0'], 'old chapter-1 ticks no longer count for the new episode');
   assert.equal(Object.keys(S.done).filter(k => k.startsWith('2.')).length, 1, 'chapter 2 restarted');
   assert.equal(S.queue.length, 1, 'notebook kept');
   a.close();

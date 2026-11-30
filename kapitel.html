@@ -445,6 +445,7 @@ ul.vo li span:last-child{text-align:right;color:var(--mute)}
  const secs=[...document.querySelectorAll('.ch')];
  if(S&&S.ch)secs.forEach(sec=>{const n=+sec.dataset.n,tot=+sec.querySelector('.meta').dataset.tot,done=Object.keys(S.done||{}).filter(k=>k.split('.')[0]==n).length,st=sec.querySelector('[data-st]'),a=document.querySelector('.toc a[href="#k'+n+'"]');
   if(n===S.ch){sec.classList.add('cur');sec.open=true;st.textContent='· du bist hier ('+done+'/'+tot+')';st.classList.add('cur');a.classList.add('cur')}
+  else if(sec.querySelector('.ep')&&n<S.ch&&!done){st.textContent='· neue Episode'}
   else if(n<S.ch||done>=tot){st.textContent='· geschafft';st.classList.add('fin');a.classList.add('fin')}});
  const openHash=()=>{const el=location.hash&&document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true;el.scrollIntoView()}};
  window.addEventListener('hashchange',openHash);openHash();

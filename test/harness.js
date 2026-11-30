@@ -22,7 +22,7 @@ function doneUpTo(upTo, n = 13) {
 
 // Minimal valid progress state; override any field.
 function state(over = {}) {
-  return Object.assign({v: 1, sv: 1, ch: 1, done: {}, queue: [], mastered: 0, count: 0, correct: 0, ts: 1,
+  return Object.assign({v: 1, sv: 2, ch: 1, done: {}, queue: [], mastered: 0, count: 0, correct: 0, ts: 1,
     seen: {}, read: {}, mem: {}, day: today(), today: 0}, over);
 }
 

@@ -33,7 +33,8 @@ has its exercise sentences in episode order, each with an optional speaker (`[de
   (no "Lesetext" button, not in the vocabulary panel or example sentences).
 - Generated sentences get the cast and the episodes so far in the prompt (`STORY_CAST`, `storyLine()`), so they stay in
   the same world without inventing plot.
-- Progress saved before the story (`sv` < 1) restarts only the current story chapter; everything else is kept.
+- Progress saved before the story (`sv` < 2): ticks in chapters 1–3 no longer count (the sentences are new), so those
+  episodes show as "neue Episode"; chapters 4+, the notebook and the review schedule are kept.
 
 `test/story.test.js` checks grammar coverage, that every word is known by its chapter, the rhythm, the end-of-episode
 reading, spoiler guards, the migration and the prompt.
