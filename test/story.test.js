@@ -110,3 +110,15 @@ test('generated sentences get the story cast in the prompt', async () => {
   }
   a.close();
 });
+
+test('grading prompt: chcieć takes accusative or genitive, and lists grammar not learned yet', async () => {
+  const done = doneUpTo(3); for (let i = 0; i < 5; i++) done['4.' + i] = 1;
+  const a = await boot({state: state({ch: 4, done, count: 30}),
+    sample: async p => kind(p) === 'grade' ? reply({ok: true, corrected: '', errors: []}) : reply({items: []})});
+  await a.answer('Co chętnie pijesz?', 300);
+  const g = a.prompts.find(x => x.kind === 'grade');
+  assert.ok(g, 'a grade prompt was sent');
+  assert.match(g.p, /Nach chcieć sind Akkusativ \(chcesz mleko/);
+  assert.match(g.p, /Kapitel 4\. Noch NICHT gelernt – darf nicht vorkommen: Genitiv/);
+  a.close();
+});

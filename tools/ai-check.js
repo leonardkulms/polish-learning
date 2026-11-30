@@ -14,6 +14,7 @@ function messages({de, pl, alts = [], answer}) {
     '- Accept other correct word choices, word order, dropped subject pronouns and either gender for "ich/du".',
     '- German "Sie" may mean she, they or formal you (pan/pani) unless the sentence says which.',
     '- Ignore capitalisation and punctuation.',
+    '- After chcieć both accusative (chcesz mleko) and partitive genitive (chcesz mleka) are correct.',
     '- Missing or wrong Polish letters (ą ć ę ł ń ó ś ź ż) are mistakes.',
     '- Grammar mistakes (case, gender, number, person, tense, aspect, wrong verb) are mistakes.',
     '',
