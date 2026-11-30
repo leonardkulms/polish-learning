@@ -59,6 +59,7 @@ function defaultSample(p) {
  * Boot the app.
  * opts.state   – progress object written to localStorage before load (omit for a fresh user)
  * opts.sample  – async (prompt, options) => reply(...)   (null: no Claude available)
+ * opts.local   – static build mode (window.PISZ_LOCAL): no Claude, local storage only
  * opts.seed    – Math.random seed (default 1)
  * opts.visual  – pretendToBeVisual (needed for getComputedStyle checks)
  * opts.settle  – ms to wait after load (default 300)
@@ -73,6 +74,7 @@ async function boot(opts = {}) {
   const dom = new JSDOM(HTML, {
     runScripts: 'dangerously', url: 'https://x.test/', pretendToBeVisual: !!opts.visual, virtualConsole: vc,
     beforeParse(w) {
+      if (opts.local) w.PISZ_LOCAL = true;
       w.Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       w.matchMedia = () => ({matches: false});
       w.HTMLElement.prototype.scrollIntoView = () => {};

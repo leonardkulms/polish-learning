@@ -124,6 +124,8 @@ tr.hl td{background:var(--redbg)}
 .book del{color:var(--red)}.book .f{font-weight:700;color:var(--blue)}
 .book small{color:var(--mute);margin-left:auto;white-space:nowrap}
 .vo{color:var(--blue);margin:0;line-height:1.8}
+.priv{margin-top:26px;padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-size:15px}
+.priv h2{margin:0 0 8px;font-size:19px}.priv ul{margin:8px 0 12px;padding-left:1.2em}.priv li{margin:4px 0}.priv .row{gap:8px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px;font-size:14px;color:var(--mute)}
 .foot a{color:inherit}
 @media(max-width:600px){.sheet{padding:16px 14px 18px 30px}.sheet::before{left:18px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-size:13px;font-weight:400}.stack td:empty{display:none}}
@@ -150,6 +152,7 @@ tr.hl td{background:var(--redbg)}
 <div id="book"></div>
 <details id="tbl"><summary>Grammatiktabelle</summary><div class="bd"><div class="tabs" id="tabs"></div><div id="tblbody"></div><p class="msg" id="tblnote">Tabelle öffnen, während du schreibst, zählt als Hilfe.</p></div></details>
 <details id="voc"><summary>Wortschatz und Lesetexte bis zum aktuellen Kapitel</summary><div class="bd" id="vocbody"></div></details>
+<section class="priv" id="priv" hidden aria-labelledby="privh"></section>
 <div class="foot"><span class="msg" style="margin:0;flex-basis:100%">Zusätzliche Sätze: <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba.org</a>, CC BY 2.0 FR. Formen: SGJP/Morfeusz (IPI PAN), BSD-Lizenz.</span><span id="mode">Korrektur: wird geladen …</span><button class="b ghost" id="snd" aria-pressed="true">Ton an</button><button class="b ghost" id="reset">Fortschritt zurücksetzen</button></div>
 </main>
 <script>
@@ -201,6 +204,8 @@ const ROWS={};C.forEach(c=>c.tb.forEach(r=>ROWS[r[0]]={id:r[0],label:r[1],forms:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const KEY='pisz-popraw-powtorz-v1',GAP=2;
+// LOCAL: static build (GitHub Pages) – no Claude, no server, progress only in this browser. Set by tools/site.js.
+const LOCAL=!!window.PISZ_LOCAL;
 const blank=()=>({v:1,ch:1,done:{},queue:[],mastered:0,count:0,correct:0,ts:0,seen:null,mem:null,wseen:{},rbuf:[],day:0,today:0,read:{},tseen:{},mode:'write',lst:{n:0,ok:0},lseen:[],recent:[],pers:[0,0,0,0,0,0],vp:{},dbuf:[],rdes:[],wrote:{}});
 let S=blank();try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)S=Object.assign(blank(),j)}catch(e){}
 function fixSeen(){if(S.seen)return;S.seen={};Object.keys(S.done).forEach(id=>{const [c,i]=id.split('.').map(Number);const x=C[c-1]&&C[c-1].s[i];if(x)x[3].forEach(f=>{if(f[1])S.seen[f[1]]=1})});S.queue.forEach(q=>{if(q.row)S.seen[q.row]=1})}
@@ -278,16 +283,46 @@ function localMatch(a,s){const A=norm(a),acc=[s.pl,...(s.alts||[])];
  if(acc.some(x=>norm(x)===A))return {exact:true};
  const key=t=>t.filter(w=>!PR.has(w)).sort().join(' '),ka=key(toks(a));
  return acc.some(x=>key(toks(x))===ka)?{exact:false}:null}
+const DIA={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
+// Which slot of the inflection table a form fills, e.g. "Akkusativ Singular" or "ich-Form, Präsens".
+function formInfo(li,form,ch){const t=LX&&LX.L[li]&&LX.L[li][2];if(!t)return '';const f=form.toLowerCase(),has=v=>v&&String(v).toLowerCase().split('/').includes(f),out=[];
+ if(t.t==='n'){CASES.forEach((c,k)=>{if(has(t.sg[k]))out.push(c+' Singular');if(has(t.pl[k]))out.push(c+' Plural')})}
+ else if(t.t==='a'){const G={m:'maskulin',f:'feminin',n:'neutrum',pv:'Plural (Männer)',pn:'Plural'};Object.keys(G).forEach(g=>CASES.slice(0,6).forEach((c,k)=>{if(t.c[g]&&has(t.c[g][k]))out.push(c+' '+G[g])}))}
+ else if(t.t==='v'){const PP=['ich (m)','ich (f)','du (m)','du (f)','er','sie','es','wir (m)','wir (f)','ihr (m)','ihr (f)','sie (Männer)','sie'];
+  (t.pres||[]).forEach((v,k)=>{if(has(v))out.push(PL[k]+'-Form, Präsens')});(t.past||[]).forEach((v,k)=>{if(has(v))out.push(PP[k]+', Vergangenheit')});(t.fut||[]).forEach((v,k)=>{if(has(v))out.push(PL[k]+'-Form, Futur')});if(has(t.inf))out.push('Infinitiv')}
+ let u=[...new Set(out)];if(u.length>1)u=u.filter(x=>!/^Vokativ/.test(x));
+ // several slots fit (kota = Genitiv/Akkusativ): prefer the case the chapter teaches
+ const c=C[(ch||S.ch)-1],topic=c?c.sub+' '+c.ti:'';if(u.length>1){const f=u.filter(x=>topic.includes(x.split(' ')[0]));if(f.length)u=f}
+ return u.slice(0,2).join(' oder ')}
+// Explain one wrong word against the word the model solution has in its place.
+function letters(x,m){const d=[];for(let i=0;i<m.length;i++)if(m[i]!==x[i]&&DIA[m[i]])d.push(`${m[i]} statt ${x[i]||'–'}`);return [...new Set(d)].join(', ')}
+function explainWord(x,m,ch){const li=LX?lemIdx(m).find(i=>lemIdx(x).includes(i)):undefined,row=rowFor(m);
+ // a real form of the same word (pije for piję, polska for polską) is a grammar error, not a typo
+ if(li!==undefined){const fi=formInfo(li,m,row?ROWS[row].ch:ch),lt=strip(x)===strip(m)?letters(x,m):'';
+  return {wrong:x,right:m,rule:`Richtiges Wort, falsche Form${fi?' – hier: '+fi:''}${lt?' ('+lt+')':''}.${row?' '+ROWS[row].rule:''}`,row}}
+ if(strip(x)===strip(m))return {wrong:x,right:m,rule:'Polnische Buchstaben: '+(letters(x,m)||'Sonderzeichen beachten')+'.',row:null};
+ const g=LX?glossFor(m):[];return {wrong:x,right:m,rule:`Anderes Wort: hier „${m}“${g.length?' ('+g[0][1]+')':''}.`,row}}
 function localGrade(a,s){const at=toks(a),acc=[s.pl,...(s.alts||[])];let best=acc[0],bs=-1e9;
  acc.forEach(x=>{const xt=toks(x),v=lcs(at,xt)[0].size*2-xt.length;if(v>bs){bs=v;best=x}});
- const bt=toks(best),[A,B]=lcs(at,bt),extra=at.filter((_,i)=>!A.has(i)),miss=bt.filter((_,j)=>!B.has(j)),used=new Set(),errs=[];
- (s.focus||[]).forEach(([f,row])=>{const ft=toks(f);if(!ft.some(w=>miss.includes(w)))return;ft.forEach(w=>used.add(w));const l=ft[ft.length-1];
-  const w=[...extra].sort((x,y)=>pre(y,l)-pre(x,l))[0],ok=w&&pre(w,l)>=2;if(ok)used.add('>'+w);
-  const same=ok&&LX&&lemIdx(w).some(i=>lemIdx(l).includes(i));
-  errs.push({wrong:ok?w:'',right:f,rule:(same?'Richtiges Wort, falsche Form. ':'')+(ROWS[row]?ROWS[row].rule:''),row})});
- const rm=miss.filter(w=>!used.has(w)),re=extra.filter(w=>!used.has('>'+w));
- if(rm.length||re.length&&!errs.length)errs.push({wrong:re.join(' '),right:rm.join(' ')||'(streichen)',rule:'Abweichung von der Musterlösung – prüfe Wortwahl, Endungen und Sonderzeichen.',row:null});
- return {ok:false,corrected:best,errors:errs,note:'Lokal gegen die Musterlösung geprüft – freie Alternativen erkennt nur die Claude-Korrektur.'}}
+ const bt=toks(best),[A,B]=lcs(at,bt),errs=[];
+ // unmatched positions; gap k = the stretch after the k-th matched word (same k in answer and solution)
+ const xa=at.map((_,i)=>i).filter(i=>!A.has(i)),xb=bt.map((_,j)=>j).filter(j=>!B.has(j)),usedA=new Set(),usedB=new Set();
+ const gA=i=>[...A].filter(k=>k<i).length,gB=j=>[...B].filter(k=>k<j).length;
+ const sim=(x,m)=>strip(x)===strip(m)?100:LX&&lemIdx(x).some(k=>lemIdx(m).includes(k))?50:pre(strip(x),strip(m))>=3?pre(x,m):0;
+ const partner=(j,minSim)=>{let bi=-1,bsc=0;xa.forEach(i=>{if(usedA.has(i))return;const v=sim(at[i],bt[j]),same=gA(i)===gB(j);
+  const sc=v>=minSim&&v>0?v+(same?10:0):same?1:0;if(sc>bsc){bsc=sc;bi=i}});return bi};
+ (s.focus||[]).forEach(([f,row])=>{const ft=toks(f),js=xb.filter(j=>!usedB.has(j)&&ft.includes(bt[j]));if(!js.length)return;js.forEach(j=>usedB.add(j));
+  const l=ft[ft.length-1],jl=js[js.length-1],i=partner(jl,2),w=i>=0?at[i]:'';if(i>=0)usedA.add(i);
+  const li=w&&LX?lemIdx(l).find(k=>lemIdx(w).includes(k)):undefined,lt=w&&strip(w)===strip(l)?letters(w,l):'';
+  const fi=li!==undefined?formInfo(li,l,ROWS[row]?ROWS[row].ch:s.ch):'';
+  errs.push({wrong:w,right:f,rule:(li!==undefined?`Richtiges Wort, falsche Form${fi?' – hier: '+fi:''}${lt?' ('+lt+')':''}. `:lt?`Polnische Buchstaben: ${lt}. `:'')+(ROWS[row]?ROWS[row].rule:''),row})});
+ const left=[];
+ xb.forEach(j=>{if(usedB.has(j))return;usedB.add(j);const i=partner(j,1);if(i>=0){usedA.add(i);errs.push(explainWord(at[i],bt[j],s.ch))}else left.push(bt[j])});
+ const re=xa.filter(i=>!usedA.has(i)).map(i=>at[i]);
+ if(left.length){const g=LX&&left.length===1?glossFor(left[0]):[];errs.push({wrong:'',right:left.join(' '),rule:`${left.length>1?'Es fehlen':'Hier fehlt'}: „${left.join(' ')}“${g.length?' ('+g[0][1]+')':''}.`,row:left.length===1?rowFor(left[0]):null})}
+ if(re.length)errs.push({wrong:re.join(' '),right:'(streichen)',rule:`Überflüssig: „${re.join(' ')}“.`,row:null});
+ if(!errs.length)errs.push({wrong:'',right:best,rule:'Vergleiche mit der Musterlösung.',row:null});
+ return {ok:false,corrected:best,errors:errs,note:LOCAL?'Mit der Musterlösung verglichen. Stimmt deine Antwort trotzdem? Dann tippe „War richtig“.':'Lokal gegen die Musterlösung geprüft – freie Alternativen erkennt nur die Claude-Korrektur.'}}
 /* ---------- Claude ---------- */
 function vocabTo(n){return C.filter(c=>c.n<=n).map(c=>c.vo).join(', ')}
 function rowsTo(n,full){return C.filter(c=>c.n<=n).flatMap(c=>c.tb).map(r=>full?`${r[0]} ${r[1]}: ${r[3]}`:`${r[0]} ${r[1]}`).join('\n')}
@@ -348,7 +383,7 @@ function pick(noRev,noDrill,noRep){const byDue=[...S.queue].sort((a,b)=>a.due-b.
  const t=today(),done=S.day===t?S.today:0,dr=noRev?[]:dueRows();
  const slot=done%4;
  if(slot===2&&dr.length)return {rev:true};
- if(slot===1&&!noDrill&&LX&&sample&&!aiOff)return {drill:true};
+ if(slot===1&&!noDrill&&LX)return {drill:true};
  if(slot===3){const t=tatPick();if(t)return {tat:t}}
  if(gate&&!noRep){const t=tatPick();if(t)return {tat:t};if(byDue.length)return {rep:byDue[0]}}
  if(canWrite(S.ch)&&C[S.ch-1].s.every((_,i)=>S.done[S.ch+'.'+i]))return {write:S.ch};
@@ -377,6 +412,14 @@ function drillTargets(n){const F=formv();if(!F)return [];const vs=LX.L.map((x,i)
  return out}
 function rowFor(form){const f=norm(form).split(' ')[0];for(const id in ROWS){const r=ROWS[id];if(r.ch>S.ch)continue;const items=r.forms.split(/[,·]/).map(x=>norm(x)).filter(Boolean);if(items.length>=3&&items.includes(f))return id}return null}
 function drillTake(){const rc=recentSet();S.dbuf=(S.dbuf||[]).filter(x=>x&&!rc.has(norm(x.pl)));return S.dbuf.length?S.dbuf.shift():null}
+// Verb-Training without Claude: a course or Tatoeba sentence that contains one of the target verb forms.
+function drillLocal(){if(!LX)return null;const rc=recentSet(),seen=S.tseen||{};
+ for(const t of drillTargets(12)){const hits=[];
+  C.slice(0,S.ch).forEach(c=>c.s.forEach((x,i)=>{if(S.done[c.n+'.'+i]&&!rc.has(norm(x[1]))&&hasForm([x[1]],t.form))hits.push({id:null,ch:c.n,de:x[0],pl:x[1],alts:x[2],focus:x[3]})}));
+  TAT.forEach(x=>{if(x[0]<=S.ch&&!seen[x[4]]&&!rc.has(norm(x[2]))&&hasForm([x[2]],t.form))hits.push({id:null,tat:x[4],ch:x[0],de:x[1],pl:x[2],alts:x[3],focus:[]})});
+  if(hits.length){const h=hits[Math.floor(Math.random()*hits.length)],f=(h.focus||[]).filter(f=>!hasForm([f[0]],t.form));
+   return Object.assign(h,{gen:true,drill:true,focus:[[t.form,rowFor(t.form)],...f]})}}
+ return null}
 async function drillFill(){if(!(sample&&!aiOff&&LX)||(S.dbuf||[]).length>=3)return;const rc=recentSet();const T=drillTargets(6);if(!T.length)return;const TN={pres:'Präsens',past:'Vergangenheit',fut:'Futur'};
  let raw;try{raw=await ask(`Du erstellst Konjugationsübungen Deutsch → Polnisch für einen deutschsprachigen Anfänger.
 Schreibe für JEDE Vorgabe genau einen kurzen, natürlichen deutschen Satz (4–9 Wörter) und seine polnische Übersetzung. Die polnische Übersetzung MUSS die angegebene Verbform wörtlich enthalten. Abwechslungsreiche Situationen, keine Wiederholungen.
@@ -410,7 +453,7 @@ function fallbackRep(q){const mx=Math.max(q.ch||1,S.ch),pool=[],rc=recentSet();
  if(!pool.length)return null;const s=pool[Math.floor(Math.random()*pool.length)];return Object.assign({},s,{gen:true,id:null})}
 async function start(auto){if(S.mode==='listen'&&hasTTS){startListen(auto);return}++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
  let p=pick(),s=null;
- if(p&&p.drill){s=drillTake();if(s){cur={type:'drill',s};renderTask();return}p=pick(false,true)}
+ if(p&&p.drill){s=drillTake()||drillLocal();if(s){cur={type:'drill',s};renderTask();return}p=pick(false,true)}
  if(p&&p.rev){s=revTake();if(s){cur={type:'rev',s};renderTask();return}p=pick(true,true)}
  if(p&&p.write){renderWrite(p.write);return}
  if(!p){cur=null;renderDone();return}
@@ -433,7 +476,7 @@ function enqueue(e,s,r){let form=cleanForm(e.right);if(!form||form==='streichen'
  const ex=S.queue.find(q=>norm(q.form)===norm(form));if(ex){ex.due=S.count+GAP;if(e.wrong)ex.wrong=e.wrong;return}
  S.queue.push({k:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),form,wrong:e.wrong||'',row,rule:e.rule||'',
   ch:Math.max(s.ch||1,row?ROWS[row].ch:1),due:S.count+GAP,tries:0,s0:{de:s.de,pl:s.pl,alts:s.alts||[],focus:s.focus||[],ch:s.ch||1}})}
-function apply(a,r){const s=cur.s;S.count++;S.sinceRep=cur.type==='rep'?0:(S.sinceRep||0)+1;remember(s.pl);S.rdes=[...(S.rdes||[]),s.de].slice(-12);if(LX)practice(s);if(cur.type==='tat'){S.tseen=S.tseen||{};S.tseen[s.tat]=1}if(r.ok)S.correct++;S.seen=S.seen||{};(s.focus||[]).forEach(f=>{if(f[1])S.seen[f[1]]=1});r.errors.forEach(e=>{if(e.row)S.seen[e.row]=1});
+function apply(a,r){const s=cur.s;S.count++;S.sinceRep=cur.type==='rep'?0:(S.sinceRep||0)+1;remember(s.pl);S.rdes=[...(S.rdes||[]),s.de].slice(-12);if(LX)practice(s);if(s.tat){S.tseen=S.tseen||{};S.tseen[s.tat]=1}if(r.ok)S.correct++;S.seen=S.seen||{};(s.focus||[]).forEach(f=>{if(f[1])S.seen[f[1]]=1});r.errors.forEach(e=>{if(e.row)S.seen[e.row]=1});
  if(cur.type==='new'&&s.id)S.done[s.id]=1;
  if(cur.type==='rep'){const q=S.queue.find(x=>x.k===cur.q.k);
   if(q){const hit=r.errors.some(e=>(q.row&&e.row===q.row)||norm(e.right)===norm(q.form)||(!e.row&&/^Abweichung/.test(e.rule)));
@@ -465,7 +508,6 @@ function unlock(){if(!snd)return;try{actx=actx||new (window.AudioContext||window
 function chime(notes){if(!snd||!actx)return;try{const t0=actx.currentTime+.02;notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.11;
  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.45);
  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
-const gt=t=>'https://translate.google.com/?sl=pl&tl=de&op=translate&text='+encodeURIComponent(t);
 function listen(t){return `<div class="row lis"><span class="lab" style="margin:0">Anhören:</span><span lang="pl">${esc(t)}</span>${hasTTS?`<button class="b ghost say" data-t="${esc(t)}" aria-label="Vorlesen">▶ Vorlesen</button>`:''}</div>`}
 function msg(t){const m=$('#msg');if(m)m.textContent=t}
 function steps(){const rep=cur&&(cur.type==='rep'||cur.type==='rev');return `<div class="steps"><span class="st ${phase==='write'?'on':''}">Pisz · schreiben</span><span class="st ${phase==='fix'?'on':''}">Popraw · korrigieren</span><span class="st rep ${rep?'on':''}">Powtórz · wiederholen</span></div>`}
@@ -662,20 +704,48 @@ function renderTable(){$('#tabs').innerHTML=C.map(c=>`<button data-n="${c.n}" ar
  const c=C[tabCh-1];$('#tblbody').innerHTML=`<table class="stack"><thead><tr><th>Zeile</th><th>Was</th><th>Formen</th><th>Regel</th><th>Stand</th></tr></thead><tbody>${c.tb.map(r=>`<tr id="r${r[0].replace('.','-')}" class="${r[0]===hlRow?'hl':''}"><td class="id">${r[0]}</td><td>${esc(r[1])}</td><td class="fm" lang="pl">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="lv">${lvl(r[0])}</td></tr>`).join('')}</tbody></table>${(CN[c.n]||[]).length?`<div class="cn" style="margin-top:12px"><b>Achtung, Deutsch:</b><ul>${CN[c.n].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
 function openRow(id){const r=ROWS[id];if(!r)return;tabCh=r.ch;hlRow=id;renderTable();$('#tbl').open=true;
  const el=document.getElementById('r'+id.replace('.','-'));el&&el.scrollIntoView({block:'center',behavior:'smooth'})}
-function renderMode(){$('#mode').textContent=sample&&!aiOff?'Korrektur: Claude Haiku 5.5, Effort low'+(lastBy?' · zuletzt geantwortet: '+lastBy:''):'Korrektur: lokal gegen die Musterlösung'}
+function renderMode(){$('#mode').textContent=LOCAL?'Prüfung: lokal im Browser, mit Musterlösung und Formtabellen':sample&&!aiOff?'Korrektur: Claude Haiku 5.5, Effort low'+(lastBy?' · zuletzt geantwortet: '+lastBy:''):'Korrektur: lokal gegen die Musterlösung'}
 $('#tbl').addEventListener('toggle',()=>{if($('#tbl').open&&phase==='write'&&cur&&cur.s&&!help){help=true;const r=$('.row');if(r&&!r.querySelector('.used'))r.insertAdjacentHTML('beforeend','<span class="used">Hilfe benutzt</span>')}});
 const sb=$('#snd'),sl=()=>{sb.textContent=snd?'Ton an':'Ton aus';sb.setAttribute('aria-pressed',String(snd))};sl();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('pisz-sound',snd?'on':'off')}catch(e){}sl();if(snd){unlock();chime([880,1319])}};
 let armed=0;$('#reset').onclick=()=>{const b=$('#reset');if(Date.now()-armed<4000){S=blank();S.seen={};S.mem={};tabCh=1;save();renderTop();renderBook();renderTable();start();b.textContent='Fortschritt zurücksetzen';armed=0;return}
  armed=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armed>=3900)b.textContent='Fortschritt zurücksetzen'},4000)};
 
+/* ---------- local build: privacy notice, backup, delete ---------- */
+const LKEYS=[KEY,'pisz-sound','pisz-hdr'];
+function renderPriv(){const p=$('#priv');if(!LOCAL){p.hidden=true;return}p.hidden=false;
+ p.innerHTML=`<h2 id="privh">Deine Daten bleiben auf diesem Gerät</h2>
+<p style="margin:0">Diese Seite hat keinen Server, kein Konto, keine Cookies, kein Tracking und keine KI.</p>
+<ul>
+<li><b>Fortschritt</b> (Kapitel, Fehlerheft, Wiederholungsplan) liegt nur im Speicher dieses Browsers (localStorage). Niemand außer dir kann ihn sehen.</li>
+<li><b>Deine Antworten</b> werden hier im Browser mit der Musterlösung verglichen und nirgendwohin geschickt.</li>
+<li><b>Beim Öffnen</b> lädt der Browser nur die Dateien dieser Seite von GitHub Pages; GitHub sieht dabei, wie jeder Webserver, deine IP-Adresse. Schriften und Wörterbuch liegen auf derselben Seite, es gibt keine Anfragen an Dritte.</li>
+<li><b>Vorlesen</b> nutzt die Sprachausgabe deines Geräts. Manche Browser (z. B. Chrome mit Online-Stimmen „Google …“) schicken den Text dafür an ihren Anbieter.</li>
+<li><b>Darum gibt es keinen Abgleich zwischen Geräten.</b> Löschst du die Browserdaten, ist der Fortschritt weg – sichere ihn vorher als Datei.</li>
+</ul>
+<div class="row"><button class="b ghost" id="exp">Fortschritt als Datei sichern</button><button class="b ghost" id="imp">Aus Datei laden</button><button class="b ghost" id="wipe">Alle Daten löschen</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
+<p class="msg" id="privmsg" role="status"></p>`;
+ const pm=t=>{$('#privmsg').textContent=t};
+ $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download='polnisch-fortschritt-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);pm('Datei gespeichert. Auf einem anderen Gerät mit „Aus Datei laden“ öffnen.')};
+ $('#imp').onclick=()=>$('#impf').click();
+ $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j=null;
+  try{const txt=f.text?await f.text():await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(f)});j=JSON.parse(txt)}catch(x){}
+  if(!j||j.v!==1||typeof j.ch!=='number'||!Array.isArray(j.queue)){pm('Das ist keine Fortschrittsdatei dieser Seite.');return}
+  S=Object.assign(blank(),j);fixSeen();fixMem();fixQueue();tabCh=S.ch;save();renderTop();renderBook();renderTable();renderRev();start();pm(`Geladen: Kapitel ${S.ch}, ${S.count} Sätze, ${S.queue.length} offene Fehler.`)};
+ let armedW=0;$('#wipe').onclick=()=>{const b=$('#wipe');if(Date.now()-armedW<4000){LKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+   S=blank();S.seen={};S.mem={};tabCh=1;try{localStorage.removeItem(KEY)}catch(e){}renderTop();renderBook();renderTable();renderRev();start();try{localStorage.removeItem(KEY)}catch(e){}
+   b.textContent='Alle Daten löschen';armedW=0;pm('Alles gelöscht. Auf diesem Gerät ist nichts mehr gespeichert.');return}
+  armedW=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armedW>=3900)b.textContent='Alle Daten löschen'},4000)}}
+if(LOCAL){$('#reset').hidden=true;$('#more p').insertAdjacentHTML('afterend','<p><b>Alles bleibt lokal:</b> keine KI, kein Konto, kein Server – dein Fortschritt liegt nur in diesem Browser. <a href="#priv">Mehr dazu</a></p>')}
+renderPriv();
 {const hb=$('#hdr'),mo=$('#more');let open=false;try{open=localStorage.getItem('pisz-hdr')==='open'}catch(e){}
  const setH=v=>{open=v;hb.setAttribute('aria-expanded',String(v));hb.closest('header').classList.toggle('open',v);mo.hidden=!v;mo.style.display=v?'block':'none';try{localStorage.setItem('pisz-hdr',v?'open':'closed')}catch(e){}};
  setH(open);hb.onclick=()=>setH(!open)}
 renderTop();renderBook();renderTable();renderMode();renderModes();start();
 
 /* ---------- capabilities ---------- */
-(async()=>{if(!window.claude||!claude.use)return;try{
+(async()=>{if(LOCAL||!window.claude||!claude.use)return;try{
  const [d,u,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample')]);sample=s;renderMode();
  if(phase==='done')renderDone();
  if(d&&u){const id=await u.id();if(!id)return;db=d;uid=id;

@@ -5,7 +5,7 @@
 //  - stress:    50% judged wrong → the backlog brake kicks in; nothing may break
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {boot, wait, reply, kind} = require('./harness');
+const {boot, wait, reply, kind, solutionFor} = require('./harness');
 
 const N = +(process.env.SIM_N || 500);
 
@@ -80,4 +80,38 @@ test(`simulation, realistic: ${N} answers, 25% judged wrong`, {timeout: 120000},
 
 test(`simulation, stress: ${N} answers, 50% judged wrong`, {timeout: 120000}, async t => {
   robust(await simulate(t, 0.5));
+});
+
+// Local build: no Claude at all. Every item comes from the course or Tatoeba, so the learner
+// answers with the real solution 70% of the time and with a typo (lost diacritics / ending) otherwise.
+test(`simulation, local build: ${N} answers, no Claude`, {timeout: 120000}, async t => {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const a = await boot({local: true, sample: null, seed: 5});
+  const kinds = {}, seen = {};
+  let stuck = 0, maxQ = 0, answered = 0, unknown = 0;
+  for (let k = 0; k < N; k++) {
+    if (a.$('#rdgo')) { a.$('#rdgo').click(); await wait(5); continue; }
+    if (!a.$('#ans') || a.$('#wgo')) { stuck++; t.diagnostic('stuck on: ' + a.text('.lab')); break; }
+    const kd = a.text('.lab').split('–')[0].split('·')[0].trim(); kinds[kd] = (kinds[kd] || 0) + 1;
+    const de = a.text('.de'); seen[de] = (seen[de] || 0) + 1;
+    const sol = solutionFor(de), r = rnd();
+    if (!sol) unknown++;
+    if (r < .05 || !sol) a.$('#sol').click();
+    else { a.$('#ans').value = r < .75 ? sol : sol.replace(/[ąę]/, m => m === 'ą' ? 'a' : 'e').replace(/(\w)(\W*)$/, '$1y$2'); a.$('#go').click(); }
+    await wait(10);
+    if (!a.$('#nx')) { stuck++; t.diagnostic('no next on: ' + a.text('.lab')); break; }
+    answered++; maxQ = Math.max(maxQ, a.st().queue.length);
+    a.$('#nx').click(); await wait(5);
+  }
+  const S = a.st(), top = Object.entries(seen).sort((x, y) => y[1] - x[1]).slice(0, 5), kb = JSON.stringify(S).length / 1024;
+  t.diagnostic(`kinds ${JSON.stringify(kinds)}`);
+  t.diagnostic(`chapter ${S.ch} | notebook ${S.queue.length} (max ${maxQ}) | mastered ${S.mastered} | correct ${S.correct}/${S.count} | items without known solution ${unknown}`);
+  t.diagnostic(`most repeated prompts ${JSON.stringify(top)}`);
+  robust({S, maxQ, stuck, answered, kb, errors: a.errors});
+  assert.equal(unknown, 0, 'every local item comes from the course or Tatoeba');
+  assert.ok(S.ch >= 6, 'course keeps moving (chapter ' + S.ch + ')');
+  assert.ok(kinds['Verb-Training'] > 20, 'local Verb-Training runs');
+  assert.ok(top[0][1] <= 25, 'no prompt dominates: ' + JSON.stringify(top[0]));
+  a.close();
 });
