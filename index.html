@@ -471,9 +471,11 @@ function msg(t){const m=$('#msg');if(m)m.textContent=t}
 function steps(){const rep=cur&&(cur.type==='rep'||cur.type==='rev');return `<div class="steps"><span class="st ${phase==='write'?'on':''}">Pisz · schreiben</span><span class="st ${phase==='fix'?'on':''}">Popraw · korrigieren</span><span class="st rep ${rep?'on':''}">Powtórz · wiederholen</span></div>`}
 const WRX=/([\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+)/;
 function wrapW(t){return String(t).split(WRX).map((x,k)=>k%2?`<span class="tw" role="button" tabindex="0">${esc(x)}</span>`:esc(x)).join('')}
+const GLK={};for(const k in GL)GLK[k.toLowerCase()]=k;   // case-insensitive gloss keys (Morfeusz lemmas are lowercase: polak → Polak)
+const glKey=l=>GL[l]!==undefined?l:GLK[l.toLowerCase()];
 function glossFor(w){const lw=w.toLowerCase();const out=[];
- if(LX){lemIdx(lw).forEach(i=>{const l=LX.L[i][0];const g=GL[l]||GL[l.toLowerCase()];if(g&&!out.some(o=>o[0]===l))out.push([l,g])})}
- if(!out.length&&(GL[lw]||GL[w]))out.push([lw,GL[lw]||GL[w]]);return out}
+ if(LX){lemIdx(lw).forEach(i=>{const k=glKey(LX.L[i][0]);if(k&&!out.some(o=>o[0]===k))out.push([k,GL[k]])})}
+ if(!out.length){const k=glKey(w);if(k)out.push([k,GL[k]])}return out}
 function bindGloss(root,bar){root.querySelectorAll('.tw').forEach(el=>{const show=()=>{root.querySelectorAll('.tw.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');const w=el.textContent,g=glossFor(w);
   bar.innerHTML=g.length?g.slice(0,2).map(([l,t])=>`<b lang="pl">${esc(w)}</b>${l.toLowerCase()!==w.toLowerCase()?` → <span lang="pl">${esc(l)}</span>`:''} · ${esc(t)}`).join('<br>'):`<b lang="pl">${esc(w)}</b> · keine Übersetzung hinterlegt`;bar.hidden=false};
   el.onclick=show;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}}})}
@@ -543,7 +545,7 @@ ${(CN[ch]||[]).length?`<div class="cn"><b>Achtung, Deutsch:</b> ${CN[ch].map(esc
  document.querySelectorAll('.dia button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>ins(b.dataset.c)});
  $('#wskip').onclick=()=>{if(back){back();return}S.wrote=S.wrote||{};S.wrote[ch]='skip';save();start()};
  $('#wgo').onclick=()=>checkWrite(ch)}
-async function checkWrite(ch){const a=$('#ans').value.trim();if(a.length<8){$('#ans').focus();return}const b=$('#wgo');if(b.disabled)return;b.disabled=true;b.textContent='Korrigiere …';unlock();
+async function checkWrite(ch){const a=$('#ans').value.trim();if(a.length<8){msg('Schreib mindestens einen ganzen Satz.');$('#ans').focus();return}const b=$('#wgo');if(b.disabled)return;b.disabled=true;b.textContent='Korrigiere …';unlock();
  let r=null;try{r=await ask(`Du korrigierst einen freien Text eines deutschsprachigen Polnisch-Lerners (Kapitel ${ch} von 22).
 Aufgabe: „${WT[ch]}“
 Text des Lerners: „${a}“

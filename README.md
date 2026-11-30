@@ -57,6 +57,29 @@ This needs Node.js, Python 3 and `morfeusz2` (installed by the script). Rerun it
 | `tools/reading_data.py` | German glosses and comprehension questions (embedded in `index.html`) |
 | `tools/writing_data.py` | Free-writing tasks and contrast notes (embedded in `index.html`) |
 
+## Tests
+
+```bash
+npm install
+npm test            # everything, ~70 s
+npm run test:fast   # without the long simulations, ~15 s
+npm run test:sim    # only the simulations
+```
+
+The tests load `index.html` in [jsdom](https://github.com/jsdom/jsdom) with a mocked Claude (`window.claude.use('sample')`),
+mocked speech synthesis and a seeded `Math.random`, so runs are deterministic and need no network or API key.
+
+| File | What it checks |
+|---|---|
+| `test/harness.js` | Shared setup: `boot({state, sample})`, preset progress, mock replies, `solutionFor(de)` |
+| `test/data.test.js` | Course content and data files: focus forms occur in their sentence, no row from a later chapter, every chapter has reading/questions/writing task/notes, every reading word has a gloss, `lex.json` and `tat.json` are consistent |
+| `test/ui.test.js` | Header bar, daily counter, translation toggle, word glosses, comprehension questions, chapter 21 |
+| `test/learning.test.js` | Grading → notebook → spaced repetition, the "War richtig" appeal, notebook entries clearing, bogus corrections filtered, daily rhythm and person balance, prefetch (no waiting on "Weiter"), free writing, listening mode |
+| `test/sim.test.js` | 500 answers against an unreliable mock (garbage replies, bogus forms and rows) at 25% and 50% wrong verdicts: no errors, never stuck, notebook bounded, repeats under 60% of items, course keeps moving |
+
+The mock recognises prompts by key phrases (`kind()` in `harness.js`); if you reword a prompt in `index.html`, update it there.
+GitHub Actions runs `npm test` on every push.
+
 ## Credits and licenses of third-party data
 
 - **Tatoeba** sentences (`tat.json`): © Tatoeba contributors, [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Each sentence keeps its Tatoeba ID and is linked in the app.

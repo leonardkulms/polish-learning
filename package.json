@@ -1,0 +1,16 @@
+{
+  "name": "polish-learning",
+  "private": true,
+  "description": "Pisz · Popraw · Powtórz – a German→Polish translation trainer",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:fast": "node --test test/data.test.js test/ui.test.js test/learning.test.js",
+    "test:sim": "node --test test/sim.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
