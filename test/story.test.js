@@ -105,6 +105,8 @@ test('generated sentences get the story cast in the prompt', async () => {
   for (const g of gen) {
     assert.match(g.p, /Leo und Caro, zwei Freunde aus Berlin/);
     assert.match(g.p, /Bisher passiert: .*Kasia.*Wohnung/s);
+    assert.match(g.p, /Noch NICHT gelernt – darf nicht vorkommen: Genitiv – auch kein Besitz mit Namen wie „Kasias Haus“/, 'chapter 3: genitive not yet');
+    assert.match(g.p, /Vergangenheit/);
   }
   a.close();
 });

@@ -114,3 +114,16 @@ test('place names that differ in Polish are given with the task, twice', async (
   assert.doesNotMatch(b.$$('.neu').map(x => x.textContent).join(''), /Name:/);
   b.close();
 });
+
+test('new chapter words are given with the task the first time (zmęczony in chapter 2)', async () => {
+  const done = doneUpTo(1); done['2.0'] = 1; done['2.1'] = 1;
+  const a = await boot({sample: null, local: true, state: state({ch: 2, done, count: 20, seen: {'2.1': 1, '2.7': 1}, vs: {pies: 1, tu: 1, i: 1}})});
+  assert.equal(a.text('.de'), 'Hier ist ein Hund. Er ist alt und müde.');
+  const neu = a.$$('.neu').map(x => x.textContent).join(' ');
+  assert.match(neu, /Neues Wort:.*zmęczony = müde/, neu);
+  assert.doesNotMatch(neu, /pies/, 'words met before are not new');
+  assert.match(neu, /stary = alt/);
+  await a.answer('Tu jest pies. Jest stary i zmęczony.');
+  assert.equal(a.st().vs['zmęczony'], 1);
+  a.close();
+});
