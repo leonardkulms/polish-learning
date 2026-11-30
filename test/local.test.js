@@ -188,3 +188,14 @@ test('chapter overview: chapters collapse, the current one is open', async () =>
   assert.equal($('#all').textContent, 'Alle zuklappen');
   d.window.close();
 });
+
+test('tu/tutaj, dziś/dzisiaj, czasem/czasami are interchangeable in the local check', async () => {
+  let a = await at('Nie znam tu nikogo.');
+  await a.answer('Nie znam tutaj nikogo.');
+  assert.match(a.text('.verdict'), /Dobrze/);
+  a.close();
+  a = await at('Dzisiaj mamy chleb i ser.');
+  await a.answer('Dziś mamy chleb i ser.');
+  assert.match(a.text('.verdict'), /Dobrze/);
+  a.close();
+});

@@ -281,11 +281,14 @@ function lcs(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new 
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
  const A=new Set(),B=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){A.add(i);B.add(j);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}return [A,B]}
 const pre=(a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i};
-function localMatch(a,s){const A=norm(a),acc=[s.pl,...(s.alts||[])];
- if(acc.some(x=>norm(x)===A))return {exact:true};
+// interchangeable words: either one counts as exact in the local check
+const SYN={tutaj:'tu',dzisiaj:'dziś',czasami:'czasem',kilogram:'kilo',kilogramy:'kilo',kilogramów:'kilo'};
+const canon=x=>toks(x).map(w=>SYN[w]||w).join(' ');
+function localMatch(a,s){const A=canon(a),acc=[s.pl,...(s.alts||[])];
+ if(acc.some(x=>canon(x)===A))return {exact:true};
  // free word order inside each clause, clauses in any order – but no word may move to another clause
  // ("Lubię psy, ale Caro lubi koty" ≠ "Lubię koty, ale Caro lubi psy")
- const key=x=>String(x).toLowerCase().split(/[,;:.!?–—]|\s(?:a|ale|bo|że)\s/).map(c=>toks(c).filter(w=>!PR.has(w)).sort().join(' ')).filter(Boolean).sort().join('|'),ka=key(a);
+ const key=x=>String(x).toLowerCase().split(/[,;:.!?–—]|\s(?:a|ale|bo|że)\s/).map(c=>toks(c).map(w=>SYN[w]||w).filter(w=>!PR.has(w)).sort().join(' ')).filter(Boolean).sort().join('|'),ka=key(a);
  return acc.some(x=>key(x)===ka)?{exact:false}:null}
 const DIA={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 // Which slot of the inflection table a form fills, e.g. "Akkusativ Singular" or "ich-Form, Präsens".
