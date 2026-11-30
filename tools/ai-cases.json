@@ -2,23 +2,13 @@
  "about": "Answers the local checker rejects, so the AI would be asked. ok=true: correct alternative not stored as a solution; ok=false: real mistake, 'right' is the expected correction. 'de' must match a course sentence (solution and alternatives are taken from there).",
  "cases": [
   {
-   "de": "Und dein Auto? Ist es groß?",
-   "answer": "A twoje auto? Jest duże?",
+   "de": "Ist dein Auto teuer?",
+   "answer": "Czy twoje auto jest drogie?",
    "ok": true
   },
   {
-   "de": "Wir haben ein neues Auto.",
-   "answer": "Mamy nowe auto.",
-   "ok": true
-  },
-  {
-   "de": "Was machst du heute?",
-   "answer": "Co dziś robisz?",
-   "ok": true
-  },
-  {
-   "de": "Was willst du trinken?",
-   "answer": "Czego się napijesz?",
+   "de": "Was trinkst du gern?",
+   "answer": "Co chętnie pijesz?",
    "ok": true
   },
   {
@@ -27,173 +17,183 @@
    "ok": true
   },
   {
-   "de": "Ich gehe nach Hause.",
-   "answer": "Wracam do domu.",
-   "ok": true
-  },
-  {
-   "de": "Ich gehe zu Fuß, und du fährst mit der Straßenbahn.",
-   "answer": "Idę na piechotę, a ty jedziesz tramwajem.",
-   "ok": true
-  },
-  {
-   "de": "Ich spreche mit meiner Schwester.",
-   "answer": "Rozmawiam z siostrą.",
-   "ok": true
-  },
-  {
-   "de": "Die Katze ist unter dem Tisch.",
-   "answer": "Kot leży pod stołem.",
-   "ok": true
-  },
-  {
-   "de": "Das Auto steht vor dem Haus.",
-   "answer": "Samochód stoi przed domem.",
-   "ok": true
-  },
-  {
    "de": "Mama und Papa wohnen dort und haben ein großes Haus.",
    "answer": "Mama i tata tam mieszkają i mają wielki dom.",
    "ok": true
   },
   {
-   "de": "Wie viele Äpfel möchtest du?",
-   "answer": "Ile jabłek chciałbyś?",
+   "de": "Tomek hat ein neues Auto und eine kleine Wohnung.",
+   "answer": "Tomek ma nowe auto i małe mieszkanie.",
    "ok": true
   },
   {
-   "de": "Am Montag gehe ich ins Kino.",
-   "answer": "W poniedziałek pójdę do kina.",
+   "de": "Am Abend gehen wir ins Kino.",
+   "answer": "Wieczorem idziemy na film.",
    "ok": true
   },
   {
-   "de": "Ich fahre morgen nach Krakau.",
-   "answer": "Jutro pojadę do Krakowa.",
+   "de": "Tomek ist Arzt – ein guter Arzt.",
+   "answer": "Tomek to lekarz – dobry lekarz.",
    "ok": true
   },
   {
-   "de": "Das ist ein anderes Auto.",
-   "answer": "To jest inne auto.",
+   "de": "Sie sind sehr nett.",
+   "answer": "Są bardzo sympatyczni.",
    "ok": true
   },
   {
-   "de": "Mein Auto ist rot, und deins ist schwarz.",
-   "answer": "Moje auto jest czerwone, a twoje czarne.",
+   "de": "Es ist neun Uhr.",
+   "answer": "Jest godzina dziewiąta.",
    "ok": true
   },
   {
-   "de": "Ich trinke Kaffee.",
-   "answer": "Piję kawa.",
+   "de": "Danach waren wir zu Hause.",
+   "answer": "Później byliśmy w domu.",
+   "ok": true
+  },
+  {
+   "de": "Wann fährt der Zug?",
+   "answer": "Kiedy odjeżdża pociąg?",
+   "ok": true
+  },
+  {
+   "de": "Kannst du kochen, Marek?",
+   "answer": "Marek, potrafisz gotować?",
+   "ok": true
+  },
+  {
+   "de": "Im Juli sind wir in Berlin.",
+   "answer": "W lipcu jesteśmy w Berlinie.",
+   "ok": true
+  },
+  {
+   "de": "Hier sind viele Leute!",
+   "answer": "Tu jest wielu ludzi!",
+   "ok": true
+  },
+  {
+   "de": "Danach gehen wir durch den Park nach Hause.",
+   "answer": "Potem wracamy do domu przez park.",
+   "ok": true
+  },
+  {
+   "de": "Warte, Caro! Langsam!",
+   "answer": "Poczekaj, Caro! Powoli!",
+   "ok": true
+  },
+  {
+   "de": "Ich trinke Kaffee ohne Milch, aber nicht ohne Kaffee!",
+   "answer": "Pije kawę bez mleka, ale nie bez kawy!",
    "ok": false,
-   "right": "kawę"
+   "right": "Piję"
   },
   {
-   "de": "Hast du einen Hund?",
-   "answer": "Czy masz pies?",
+   "de": "Magst du meinen Hund?",
+   "answer": "Lubisz mojego pies?",
    "ok": false,
    "right": "psa"
   },
   {
-   "de": "Ich gehe nach Hause.",
-   "answer": "Idę do dom.",
+   "de": "Caro und ich gehen in den Laden.",
+   "answer": "Caro i ja idziemy do sklep.",
    "ok": false,
-   "right": "domu"
+   "right": "sklepu"
   },
   {
-   "de": "Meine Schwester wohnt in Warschau.",
-   "answer": "Moja siostra mieszka w Warszawa.",
+   "de": "Ola wohnt in Warschau, aber heute ist sie in Krakau.",
+   "answer": "Ola mieszka w Warszawa, ale dzisiaj jest w Krakowie.",
    "ok": false,
    "right": "Warszawie"
   },
   {
-   "de": "Sie ist eine gute Ärztin.",
-   "answer": "Ona jest dobra lekarka.",
+   "de": "Ola ist eine gute Studentin.",
+   "answer": "Ola jest dobra studentka.",
    "ok": false,
-   "right": "lekarką"
+   "right": "dobrą"
   },
   {
-   "de": "Sie hat zwei Schwestern.",
-   "answer": "Ona ma dwa siostry.",
+   "de": "Jetzt haben wir zwei Bücher für Kasia.",
+   "answer": "Teraz mamy dwa książki dla Kasi.",
    "ok": false,
    "right": "dwie"
   },
   {
-   "de": "Er hat fünf Hunde.",
-   "answer": "On ma pięć psy.",
+   "de": "Kasia hat jetzt sieben Bücher!",
+   "answer": "Kasia ma teraz siedem książki!",
    "ok": false,
-   "right": "psów"
+   "right": "książek"
   },
   {
-   "de": "Die Kinder waren müde.",
-   "answer": "Dzieci byli zmęczeni.",
+   "de": "Die Kinder waren auch müde.",
+   "answer": "Dzieci też byli zmęczeni.",
    "ok": false,
    "right": "były"
   },
   {
-   "de": "Nein, mein Auto ist klein und alt, aber billig.",
-   "answer": "Nie, moja samochód jest mały i stary, ale tani.",
+   "de": "Nein, mein Auto ist billig. Aber diese Stadt ist teuer!",
+   "answer": "Nie, moja samochód jest tani. Ale to miasto jest drogie!",
    "ok": false,
    "right": "mój"
   },
   {
-   "de": "Ich gehe zu Fuß, und du fährst mit der Straßenbahn.",
-   "answer": "Ja idę pieszo, a ty idziesz tramwajem.",
+   "de": "Und du? Fährst du oft mit dem Zug?",
+   "answer": "A ty? Często chodzisz pociągiem?",
    "ok": false,
-   "right": "jedziesz"
+   "right": "jeździsz"
   },
   {
-   "de": "Ich spreche mit meiner Schwester.",
-   "answer": "Rozmawiam z moja siostra.",
+   "de": "Sie spricht oft mit Mama.",
+   "answer": "Często rozmawia z mama.",
    "ok": false,
-   "right": "siostrą"
+   "right": "mamą"
   },
   {
-   "de": "Ich war gestern in Warschau.",
-   "answer": "Wczoraj jestem w Warszawie.",
+   "de": "Danach war ich mit Tomek im Park.",
+   "answer": "Potem jestem z Tomkiem w parku.",
    "ok": false,
    "right": "byłem"
   },
   {
-   "de": "Was gibst du der Katze?",
-   "answer": "Co dajesz kota?",
+   "de": "Ich gebe Tomek ein Buch.",
+   "answer": "Daję Tomka książkę.",
    "ok": false,
-   "right": "kotu"
+   "right": "Tomkowi"
   },
   {
-   "de": "Die Katze ist unter dem Tisch.",
-   "answer": "Kot jest pod stół.",
+   "de": "Wo ist meine Zeitung? Unter dem Tisch!",
+   "answer": "Gdzie jest moja gazeta? Pod stół!",
    "ok": false,
    "right": "stołem"
   },
   {
-   "de": "Ich fahre morgen nach Krakau.",
-   "answer": "Jutro jade do Krakowa.",
+   "de": "Am Samstag, morgens.",
+   "answer": "W sobote rano.",
    "ok": false,
-   "right": "jadę"
+   "right": "sobotę"
   },
   {
-   "de": "Ich habe zwei Katzen.",
-   "answer": "Mam dwa psy.",
+   "de": "Ich mag Hunde, aber Caro mag Katzen.",
+   "answer": "Lubię koty, ale Caro lubi psy.",
    "ok": false,
-   "right": "koty"
+   "right": "psy"
   },
   {
-   "de": "Wie alt bist du?",
-   "answer": "Ile jesteś lat?",
+   "de": "Und du, Leo? Wie alt bist du?",
+   "answer": "A ty, Leo? Ile jesteś lat?",
    "ok": false,
    "right": "masz"
   },
   {
-   "de": "Ich habe zwei Katzen.",
-   "answer": "Mam dwa kotów.",
+   "de": "Ich bin zweiunddreißig.",
+   "answer": "Mam trzydzieści dwa lat.",
    "ok": false,
-   "right": "koty"
+   "right": "lata"
   },
   {
-   "de": "Im Juli fahre ich nach Polen.",
-   "answer": "W lipcu jadę do Polska.",
+   "de": "Im Juli sind wir in Berlin.",
+   "answer": "W lipcu będziemy w Berlin.",
    "ok": false,
-   "right": "Polski"
+   "right": "Berlinie"
   }
  ]
 }

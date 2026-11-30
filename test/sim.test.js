@@ -112,7 +112,7 @@ test(`simulation, local build: ${N} answers, no Claude`, {timeout: 120000}, asyn
   robust({S, maxQ, stuck, answered, kb, errors: a.errors});
   assert.equal(unknown, 0, 'every local item comes from the course or Tatoeba');
   assert.ok(S.ch >= 6, 'course keeps moving (chapter ' + S.ch + ')');
-  assert.ok(kinds['Verb-Training'] > 20, 'local Verb-Training runs');
+  assert.ok(kinds['Verb-Training'] >= 3 && kinds['Echter Satz aus Tatoeba'] >= 5, 'local Verb-Training and Tatoeba run (a full notebook gets the practice slots first)');
   assert.ok(top[0][1] <= 25, 'no prompt dominates: ' + JSON.stringify(top[0]));
   a.close();
 });

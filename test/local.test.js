@@ -12,8 +12,8 @@ const {C} = courseData();
 async function at(pl) {
   for (const c of C) for (let i = 0; i < c.s.length; i++) if (c.s[i][1] === pl) {
     const done = doneUpTo(c.n - 1); for (let k = 0; k < i; k++) done[c.n + '.' + k] = 1;
-    const a = await boot({local: true, sample: null, settle: 200, state: state({ch: c.n, done, read: {[c.n]: 1}, count: 90})});
-    assert.equal(a.text('.de'), c.s[i][0]);
+    const a = await boot({local: true, sample: null, settle: 200, state: state({ch: c.n, done, count: 90})});
+    assert.equal(a.text('.de').replace(/^\S+: /, ''), c.s[i][0]);   // story lines carry the speaker
     return a;
   }
   throw new Error('not in course: ' + pl);
@@ -46,37 +46,46 @@ test('privacy notice is shown in the local build only', async () => {
 });
 
 test('local feedback: diacritics, wrong form with case, other word, missing word', async () => {
-  let a = await at('Piję kawę z mlekiem.');
-  await a.answer('Pije kawe z mleko.');
+  let a = await at('Piję kawę bez mleka, ale nie bez kawy!');
+  await a.answer('Pije kawe bez mleka, ale nie bez kawy!');
   let e = errs(a);
-  assert.ok(e.some(x => /^pije → piję.*falsche Form – hier: ich-Form, Präsens \(ę statt e\)/.test(x)), e.join('\n'));
+  assert.ok(e.some(x => /^pije → piję.*falsche Form – hier: ich-Form, Präsens \(ę statt e\)/i.test(x)), e.join('\n'));
   assert.ok(e.some(x => /^kawe → kawę.*Polnische Buchstaben: ę statt e/.test(x)), e.join('\n'));
+  a.close();
+
+  a = await at('A ja piję kawę z mlekiem.');
+  await a.answer('A ja piję kawę z mleko.');
+  e = errs(a);
   assert.ok(e.some(x => /^mleko → mlekiem.*hier: Instrumental Singular/.test(x)), e.join('\n'));
-  assert.deepEqual(a.st().queue.map(q => q.form).sort(), ['kawę', 'mlekiem', 'piję']);
+  assert.deepEqual(a.st().queue.map(q => q.form), ['mlekiem']);
   a.close();
 
-  a = await at('Piję kawę z mlekiem.');
-  await a.answer('Piję herbatę mlekiem.');
+  a = await at('Caro pije herbatę z cytryną.');
+  await a.answer('Caro pije kawę cytryną.');
   e = errs(a);
-  assert.ok(e.some(x => /herbatę → kawę.*Anderes Wort: hier „kawę“ \(Kaffee\)/.test(x)), e.join('\n'));
-  assert.ok(e.some(x => /fehlt: z.*Hier fehlt: „z“ \(mit; aus\)/.test(x)), e.join('\n'));
+  assert.ok(e.some(x => /kawę → herbatę.*Anderes Wort: hier „herbatę“ \(Tee\)/.test(x)), e.join('\n'));
+  assert.ok(e.some(x => /fehlt: z cytryną.*z = „mit“/.test(x)), e.join('\n'));
   a.close();
 
-  a = await at('Znam twojego brata.');
-  await a.answer('Znam twój brat.');
+  a = await at('Lubisz mojego psa?');
+  await a.answer('Lubisz mój pies?');
   e = errs(a);
-  assert.ok(e.some(x => /twój → twojego.*hier: Akkusativ maskulin/.test(x)), e.join('\n'));
-  assert.ok(e.some(x => /brat → brata.*hier: Akkusativ Singular/.test(x)), e.join('\n'));
+  assert.ok(e.some(x => /mój → mojego.*hier: Akkusativ maskulin/.test(x)), e.join('\n'));
+  assert.ok(e.some(x => /pies → psa.*hier: Akkusativ Singular/.test(x)), e.join('\n'));
   a.close();
 });
 
-test('local check accepts word order and dropped pronouns; "War richtig" overrides', async () => {
-  let a = await at('Mieszkam w Berlinie.');
-  await a.answer('Ja w Berlinie mieszkam.');
+test('local check accepts word order and dropped pronouns, not words moved between clauses; "War richtig" overrides', async () => {
+  let a = await at('Ola mieszka w Warszawie, ale dzisiaj jest w Krakowie.');
+  await a.answer('Ola mieszka w Warszawie, ale jest dzisiaj w Krakowie.');
   assert.match(a.text('.verdict'), /Dobrze/);
   a.close();
-  a = await at('Mieszkam w Berlinie.');
-  await a.answer('Żyję w Berlinie.');
+  a = await at('Lubię psy, ale Caro lubi koty.');
+  await a.answer('Lubię koty, ale Caro lubi psy.');
+  assert.match(a.text('.verdict'), /Popraw/, 'meaning swapped between clauses');
+  a.close();
+  a = await at('Ola mieszka w Warszawie, ale dzisiaj jest w Krakowie.');
+  await a.answer('Ola żyje w Warszawie, ale dzisiaj jest w Krakowie.');
   assert.match(a.text('.verdict'), /Popraw/);
   assert.match(a.$$('.ref').map(x => x.textContent).join(' '), /War richtig/);
   a.$('#appeal').click(); await wait();
@@ -86,12 +95,14 @@ test('local check accepts word order and dropped pronouns; "War richtig" overrid
 });
 
 test('Verb-Training works without Claude, from real sentences with the target form', async () => {
-  // lex.json loads after the first item, so the drill slot is the second item of the day
-  const a = await boot({local: true, sample: null, state: state({ch: 6, done: doneUpTo(5, 12), read: {6: 1}, count: 60, today: 0})});
-  a.$('#sol').click(); await wait(); await a.next();
+  // three story sentences done in a row: the next answer completes the run, then a practice round starts with Verb-Training
+  const done = doneUpTo(5, 13); for (let i = 0; i < 3; i++) done['6.' + i] = 1;
+  const a = await boot({local: true, sample: null, state: state({ch: 6, done, read: {}, count: 60, run: 3, blk: 0})});
+  await a.answer(solutionFor(a.text('.de').replace(/^\S+: /, '')));
+  await a.next();
   assert.match(a.text('.lab'), /^Verb-Training/);
   const de = a.text('.de'), pl = solutionFor(de);
-  assert.ok(pl, 'drill sentence comes from course or Tatoeba: ' + de);
+  assert.ok(pl, 'drill sentence comes from Tatoeba or a played story line: ' + de);
   await a.answer(pl);
   assert.match(a.text('.verdict'), /Dobrze/);
   a.close();

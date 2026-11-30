@@ -20,7 +20,8 @@ test('wrong answer: form goes into the notebook, row drops to level 1, model is 
 });
 
 test('grading prompt is cached, generation prompts are not', async () => {
-  const a = await boot({state: state({ch: 5, done: doneUpTo(4), count: 50, read: {5: 1}})});
+  const a = await boot({state: state({ch: 5, done: doneUpTo(4), count: 50, read: {5: 1},
+    queue: [{k: 'z', form: 'śpiewaliście', wrong: '', row: null, ch: 5, due: 0, tries: 0, s0: {de: 'Ihr habt gesungen.', pl: 'Śpiewaliście.', alts: [], focus: [], ch: 5}}]})});
   await a.answer('Piję kawa.', 300);
   const g = a.prompts.find(x => x.kind === 'grade'), gen = a.prompts.filter(x => ['drill', 'review', 'repeat'].includes(x.kind));
   assert.ok(g && g.o.cache !== false, 'grading may use the cache');
@@ -89,20 +90,16 @@ test('bogus corrections never enter the notebook', async () => {
   a.close();
 });
 
-test('daily rhythm mixes chapter, Verb-Training and Tatoeba; drill covers all persons', async () => {
-  const a = await boot({state: state({ch: 5, done: doneUpTo(4, 12), count: 50, correct: 40, read: {5: 1}, pers: [40, 5, 35, 6, 1, 7],
-    queue: [{k: 'a', form: 'kawę', wrong: 'kawa', row: '5.1', ch: 5, due: 99, tries: 0, s0: {de: 'Ich trinke Kaffee.', pl: 'Piję kawę.', alts: [], focus: [], ch: 5}}]})});
+test('story rhythm: episode sentences with practice rounds of Verb-Training and Tatoeba in between', async () => {
+  const a = await boot({state: state({ch: 5, done: doneUpTo(4, 13), count: 50, correct: 40, read: {5: 1}, pers: [40, 5, 35, 6, 1, 7]})});
   const labs = [];
-  for (let k = 0; k < 8 && a.$('#ans'); k++) {
+  for (let k = 0; k < 12 && a.$('#ans'); k++) {
     labs.push(a.text('.lab'));
-    await a.answer('x'); await a.next(150);
+    await a.answer(solutionFor(a.text('.de').replace(/^\S+: /, '')) || 'x'); await a.next(150);
   }
-  assert.ok(labs.some(l => /^Kapitel 5/.test(l)));
-  assert.ok(labs.some(l => /^Verb-Training/.test(l)));
-  assert.ok(labs.some(l => /Tatoeba/.test(l)));
-  const drill = a.prompts.find(x => x.kind === 'drill').p;
-  const persons = [...drill.matchAll(/^\d\. \S+ – Form „[^“]+“ \(([^,]+),/gm)].map(m => m[1]);
-  assert.equal(new Set(persons).size, 6, 'six different persons: ' + persons.join(', '));
+  assert.ok(labs.filter(l => /^Kapitel 5 · Geschichte/.test(l)).length >= 7, labs.join('\n'));
+  assert.ok(labs.some(l => /^Verb-Training/.test(l)), 'Verb-Training in a practice round');
+  assert.ok(labs.some(l => /Tatoeba/.test(l)), 'Tatoeba in a practice round');
   assert.deepEqual(a.errors, []);
   a.close();
 });

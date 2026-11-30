@@ -6,9 +6,9 @@ const {boot, state, doneUpTo, wait} = require('./harness');
 test('fresh user: chapter 1 starts with the story, no reading text first', async () => {
   const a = await boot({sample: null});
   assert.deepEqual(a.errors, []);
-  assert.match(a.text('.lab'), /Kapitel 1 · Geschichte: Ankunft in Krakau · Satz 1 von 13/);
-  assert.match(a.text('.story-in'), /Leo und Caro/);
-  assert.equal(a.text('.de'), 'Caro: Das ist Krakau!');
+  assert.match(a.text('.lab'), /Kapitel 1 · Geschichte: Ankunft in Krakau · Satz 1 von 12/);
+  assert.match(a.text('.story-in'), /Leo erzählt/);
+  assert.equal(a.text('.de'), 'Ich bin Leo.');
   assert.equal(a.$('#rdb'), null, 'no Lesetext button – it would give the episode away');
   a.close();
 });
@@ -38,8 +38,11 @@ for (const n of [7, 15, 23]) {
   });
 }
 
+// the episode is read at the end of each chapter: all story sentences done, not read yet
+const atEnd = (n, extra = {}) => { const done = doneUpTo(n, 20); return state(Object.assign({ch: n, done, count: 90}, extra)); };
+
 test('reading screen: translation toggle shows and hides the German', async () => {
-  const a = await boot({sample: null, visual: true, state: state({ch: 8, done: doneUpTo(7)})});
+  const a = await boot({sample: null, visual: true, state: atEnd(8)});
   const vis = () => a.w.getComputedStyle(a.$('.rd .tr')).display;
   assert.equal(vis(), 'none');
   a.$('#trb').click();
@@ -51,46 +54,63 @@ test('reading screen: translation toggle shows and hides the German', async () =
 });
 
 test('reading screen: tapping a word shows base form and gloss (ch 8)', async () => {
-  const a = await boot({sample: null, state: state({ch: 8, done: doneUpTo(7)})});
+  const a = await boot({sample: null, state: atEnd(8)});
   const tap = w => { a.$$('.rd .tw').find(x => x.textContent === w).click(); return a.text('#gbar'); };
   assert.equal(tap('Krakowie'), 'Krakowie → Kraków · Krakau');
-  assert.equal(tap('Mieszkam'), 'Mieszkam → mieszkać · wohnen');
-  assert.equal(tap('siostra'), 'siostra · Schwester');
+  assert.equal(tap('mieszka'), 'mieszka → mieszkać · wohnen');
+  assert.equal(tap('kawiarnia'), 'kawiarnia · Café');
+  assert.equal(a.$$('.rd .sp').length, 1, 'mostly narration; the one speaker is a label, not a tappable word');
   a.close();
 });
 
-test('reading screen: capitalised lemmas get glossed too (Polakiem → Polak)', async () => {
-  const a = await boot({sample: null, state: state({ch: 7, done: doneUpTo(6)})});
+test('reading screen: capitalised lemmas get glossed too (Niemką → Niemka)', async () => {
+  const a = await boot({sample: null, state: atEnd(7)});
   const tap = w => { a.$$('.rd .tw').find(x => x.textContent === w).click(); return a.text('#gbar'); };
-  assert.equal(tap('Polakiem'), 'Polakiem → Polak · Pole');
-  assert.equal(tap('Niemcem'), 'Niemcem → Niemiec · Deutscher');
+  assert.equal(tap('Niemką'), 'Niemką → Niemka · Deutsche');
   a.close();
 });
 
-test('reading comprehension: marks right and wrong answers, then the exercise starts', async () => {
-  const a = await boot({sample: null, state: state({ch: 8, done: doneUpTo(7)})});
+test('reading comprehension at the end of the episode, then the next chapter starts', async () => {
+  const a = await boot({sample: null, state: atEnd(8)});
   const qs = a.$$('.rqi');
   assert.equal(qs.length, 3);
-  // ch 8 answers: [0, 1, 0] – answer the second one wrongly
+  // ch 8 answers: [0, 0, 1] – answer the third one wrongly
   [0, 0, 0].forEach((j, k) => qs[k].querySelector(`.rqo[data-j="${j}"]`).click());
   await wait(50);
   assert.match(a.text('#rqres'), /^2 von 3 richtig/);
   assert.ok(qs[0].querySelector('.rqo[data-j="0"]').classList.contains('ok'));
-  assert.ok(qs[1].querySelector('.rqo[data-j="0"]').classList.contains('no'));
+  assert.ok(qs[2].querySelector('.rqo[data-j="0"]').classList.contains('no'));
   a.$('#rdgo').click(); await wait();
-  assert.ok(a.$('#ans'), 'exercise after reading');
-  assert.equal(a.text('.de'), 'Ich wohne in Berlin.');
+  assert.equal(a.text('.de'), 'Das sind Kasias Kollegen.');
   a.close();
 });
 
-test('perfective chapter 21: past forms glossed, forms table marks the form', async () => {
-  const a = await boot({sample: null, state: state({ch: 21, done: doneUpTo(20)})});
+test('perfective chapter 21: past and future forms glossed, mistakes point to the aspect rows', async () => {
+  const a = await boot({sample: null, state: atEnd(21)});
   assert.equal(a.$$('.ch').length, 22);
   const tap = w => { a.$$('.rd .tw').find(x => x.textContent === w).click(); return a.text('#gbar'); };
-  assert.equal(tap('napisałem'), 'napisałem → napisać · schreiben (vollendet)');
-  assert.equal(tap('zrobię'), 'zrobię → zrobić · machen (vollendet)');
-  a.$('#rdgo').click(); await wait();
-  assert.equal(a.text('.de'), 'Ich habe das Buch zu Ende gelesen.');
-  assert.match(a.text('.neu'), /21\.4/);
+  assert.equal(tap('kupiłem'), 'kupiłem → kupić · kaufen (vollendet)');
+  assert.equal(tap('ugotowała'), 'ugotowała → ugotować · kochen (vollendet)');
   a.close();
+  const done = doneUpTo(20); for (let i = 0; i < 8; i++) done['21.' + i] = 1;
+  const b = await boot({sample: null, local: true, state: state({ch: 21, done, count: 90})});
+  assert.equal(b.text('.de'), 'Kasia: Caro, hast du das Buch schon zu Ende gelesen?');
+  await b.answer('Caro, czytałaś już książkę?');
+  assert.match(b.text('.errs'), /czytałaś → przeczytałaś/);
+  assert.match(b.text('.errs'), /21\.4/);
+  b.close();
+});
+
+test('place names that differ in Polish are given with the task, twice', async () => {
+  const done = doneUpTo(5); for (let i = 0; i < 10; i++) done['6.' + i] = 1;
+  const a = await boot({sample: null, local: true, state: state({ch: 6, done, count: 60})});
+  assert.equal(a.text('.de'), 'Caro und ich sind aus Berlin, und Kasia ist aus Krakau.');
+  assert.match(a.$$('.neu').map(x => x.textContent).join(' '), /Name: Krakau = Kraków/);
+  await a.answer('Caro i ja jesteśmy z Berlina, a Kasia jest z Krakowa.');
+  assert.equal(a.st().nm.Krakau, 1);
+  a.close();
+  const b = await boot({sample: null, local: true, state: state({ch: 6, done, count: 60, nm: {Krakau: 2}})});
+  assert.equal(b.text('.de'), 'Caro und ich sind aus Berlin, und Kasia ist aus Krakau.');
+  assert.doesNotMatch(b.$$('.neu').map(x => x.textContent).join(''), /Name:/);
+  b.close();
 });

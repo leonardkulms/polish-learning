@@ -21,20 +21,25 @@ A translation drill for learning Polish from German:
 - **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
 - **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
-## Story chapters (pilot: chapters 1–3)
+## Story chapters
 
-Chapters 1–3 are one continuing story, *Leo und Caro besuchen Kasia in Krakau*. A story chapter (`story: {t, i}` in `C`)
-has its exercise sentences in episode order, each with an optional speaker (`[de, pl, alts, focus, speaker]`):
+All 22 chapters are one continuing story, *Leo und Caro besuchen Kasia in Krakau*. Leo tells it in the first person;
+about a third of the lines are dialogue, the rest narration. A story chapter (`story: {t, i, f}` in `C`) has its exercise
+sentences in episode order, each with an optional speaker (`[de, pl, alts, focus, speaker]`):
 
 - You translate the episode sentence by sentence; the Polish lines so far are shown above the current sentence.
-- After 4 story sentences comes a short practice round (2 items, 3 if mistakes are due): mistakes from the notebook,
-  Verb-Training, mixed review or Tatoeba. With 12+ open mistakes the backlog brake interrupts more often.
+- After 4 story sentences comes a short practice round (2 items, 3 if mistakes are due). Due mistakes take slots 1
+  and 3; slot 2 rotates Verb-Training, mixed review and Tatoeba. With 6+ open mistakes, mistakes take every slot;
+  with 12+ they come before the story goes on.
+- Practice items prefer real Tatoeba sentences, then finished story lines, and only then generated ones.
+- Place names that look different in Polish (Krakau = Kraków, Warschau, Danzig, Polen) are given with the task the
+  first two times.
 - At the end you read the whole episode (with speakers, audio and questions); its text stays hidden before that
   (no "Lesetext" button, not in the vocabulary panel or example sentences).
-- Generated sentences get the cast and the episodes so far in the prompt (`STORY_CAST`, `storyLine()`), so they stay in
-  the same world without inventing plot.
-- Progress saved before the story (`sv` < 2): ticks in chapters 1–3 no longer count (the sentences are new), so those
-  episodes show as "neue Episode"; chapters 4+, the notebook and the review schedule are kept.
+- Generated sentences get the cast and what has happened so far (`STORY_CAST`, `storyLine()`, `story.f`), so they stay
+  in the same world without inventing plot.
+- Migration (`sv` < 4): ticks from earlier versions no longer count, since the sentences are new. All episodes show as
+  "neue Episode"; the current chapter, notebook, review schedule and statistics are kept.
 
 `test/story.test.js` checks grammar coverage, that every word is known by its chapter, the rhythm, the end-of-episode
 reading, spoiler guards, the migration and the prompt.
