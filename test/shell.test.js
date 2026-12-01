@@ -47,7 +47,7 @@ test('the grammar table opens as its own view and counts as help while writing',
 test('notebook view lists the open forms; the tab shows how many', async () => {
   const a = await boot({sample: null, state: state({ch: 6, done: doneUpTo(5), count: 70,
     queue: [{k: 'a', form: 'kawę', wrong: 'kawa', row: '5.1', ch: 5, due: 0, tries: 1, s0: {de: 'Ich trinke Kaffee.', pl: 'Piję kawę.', alts: [], focus: [], ch: 5}}]})});
-  assert.equal(a.text('#bookn'), ' · 1');
+  assert.equal(a.text('#bookn'), '\u00a0·\u00a01');
   tab(a, 'book').click(); await wait();
   assert.equal(a.text('#book .count'), '1');
   assert.match(a.text('#book .book li'), /kawa\s*→\s*kawę\s*5\.1/);

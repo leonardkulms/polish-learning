@@ -189,7 +189,7 @@ tr.hl td{background:var(--redbg)}
 .tabbar button{border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
 .tabbar button::before{content:"";width:6px;height:6px;border-radius:50%}
 .tabbar button[aria-current=page]{color:var(--ink)}.tabbar button[aria-current=page]::before{background:var(--red)}
-.tabbar b{font-family:var(--f-mono);font-weight:500;color:var(--red);white-space:nowrap}
+.tabbar button>span{white-space:nowrap;flex:none}.tabbar b{font-family:var(--f-mono);font-weight:500;color:var(--red)}
 
 /* ---------- Podróż: map, ticket, postcard ---------- */
 .trip{display:none}
@@ -856,7 +856,7 @@ function renderTop(){const pct=S.count?Math.round(S.correct/S.count*100):0;
  const m=$('#mini');m.innerHTML=`<b>${td}</b> / ${GOAL} heute`;m.classList.toggle('done',td>=GOAL);
  $('#prog').innerHTML=epSegs();
  $('#stats').innerHTML=`<span><b>${td}/${GOAL}</b>heute${td>=GOAL?' · Ziel erreicht':''}</span><span><b>${nd}</b>Regeln fällig</span><span><b>${S.count}</b>Sätze geschrieben</span><span><b>${pct}%</b>auf Anhieb richtig</span><span><b>${S.queue.length}</b>im Fehlerheft</span><span><b>${S.mastered}</b>Fehler ausgemerzt</span><span><b>${Object.values(S.vt||{}).filter(x=>x.b>=5).length}</b>Wörter gelernt</span>`;
- $('#bookn').textContent=S.queue.length?' · '+S.queue.length:'';
+ $('#bookn').textContent=S.queue.length?'\u00a0·\u00a0'+S.queue.length:'';
  if(view==='chapters'||!$('#chs').firstChild)renderChapters();if(ROOT.dataset.design==='c')renderTrip()}
 function setCh(n){adv=0;S.ch=n;tabCh=n;save();renderTop();renderTable();start()}
 
