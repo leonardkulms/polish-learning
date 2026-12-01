@@ -113,3 +113,11 @@ test('new chapter words are given with the task the first time (zmęczony in cha
   assert.equal(a.st().vs['zmęczony'], 1);
   a.close();
 });
+
+test('no "Neues Wort" hint for a homograph (droga = Weg, not teuer)', async () => {
+  const a = await boot({sample: null, state: state({ch: 2, done: doneUpTo(1), read: {1: 1}, count: 20})});
+  assert.ok(!a.w.document.body.innerHTML.includes('Czy to dobra droga'), 'the Tatoeba sentence is gone');
+  a.close();
+  const tat = require('../tat.json');
+  assert.ok(!tat.some(x => /\bdroga\b/.test(x[2]) && !/teuer/.test(x[1])), 'tat.json has no "droga = Weg" sentences');
+});

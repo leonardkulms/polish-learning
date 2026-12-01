@@ -522,7 +522,9 @@ function nameHints(s){const h=namesIn(s).filter(([d])=>((S.nm||{})[d]||0)<2);
 // Vocabulary: the chapter each word is introduced in (from C[].vo), and a "Neues Wort" line the first time the learner meets it.
 const unpar=v=>{let x=v,y;while((y=x.replace(/\([^()]*\)/g,''))!==x)x=y;return x};
 const VCH={};C.forEach(c=>unpar(c.vo).split(/,\s*/).forEach(v=>v.split('/').map(x=>x.trim().toLowerCase()).filter(x=>x&&!x.includes(' ')).forEach(x=>{if(!VCH[x])VCH[x]=c.n})));
-function vocabIn(s){const out=new Map();toks(s.pl).forEach(w=>{const m=glossFor(w).find(([l])=>VCH[l.toLowerCase()]);   // first matching lemma only (to → to, not on)
+// forms that also are a word outside the course (droga = Weg, not only "teure") get no hint – the hint could be wrong
+const HOMO=/^(droga|drogę|drodze|drogą|dróg|drogach|wina|winy|winę|winą|myśli)$/;
+function vocabIn(s){const out=new Map();toks(s.pl).forEach(w=>{if(HOMO.test(w))return;const m=glossFor(w).find(([l])=>VCH[l.toLowerCase()]);   // first matching lemma only (to → to, not on)
  if(m){const k=m[0].toLowerCase();if(m[1]&&!/Name/.test(m[1])&&!out.has(k))out.set(k,[w,m[0],m[1]])}});return out}
 function wordHints(s){const vs=S.vs||{},ch=s.ch||S.ch,shown=newRows(s).map(r=>toks(r.forms)).flat();
  const h=[...vocabIn(s)].filter(([k,[w]])=>VCH[k]<=ch&&!vs[k]&&!(PR.has(k)&&ch>1)&&!shown.includes(w.toLowerCase()));
