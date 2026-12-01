@@ -68,12 +68,20 @@ test('end of episode: the whole episode with speakers and questions, then chapte
   a.close();
 });
 
-test('no spoilers: episode text hidden in the vocabulary panel until the chapter is read', async () => {
-  let a = await boot({sample: null, local: true, state: state({ch: 2, done: doneUpTo(1), read: {1: 1}, count: 20})});
+test('no spoilers: only read episodes can be re-read from the chapter list', async () => {
+  const a = await boot({sample: null, local: true, state: state({ch: 2, done: doneUpTo(1), read: {1: 1}, count: 20})});
   assert.equal(a.$('#rdb'), null);
-  const voc = a.text('#vocbody');
-  assert.match(voc, /Caro i ja jesteśmy tutaj/, 'chapter 1 was read – shown');
-  assert.ok(!/To jest moje mieszkanie/.test(voc), 'chapter 2 not read yet – hidden');
+  a.$('#where').click(); await wait();
+  assert.equal(a.$('#v-chapters').hidden, false);
+  const [d1, d2] = a.$$('#chs details');
+  d1.open = true; d2.open = true; await wait();
+  assert.ok(d1.querySelector('[data-rd]'), 'chapter 1 was read – can be read again');
+  assert.equal(d2.querySelector('[data-rd]'), null, 'chapter 2 not read yet');
+  assert.match(d2.textContent, /2\.1.*Adjektiv m/);
+  assert.match(d2.textContent, /zmęczony\s*müde/);
+  d1.querySelector('[data-rd]').click(); await wait();
+  assert.equal(a.$('#v-story').hidden, false);
+  assert.match(a.text('.rd li'), /^Jestem Leo\./);
   a.close();
 });
 

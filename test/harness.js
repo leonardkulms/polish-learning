@@ -63,6 +63,8 @@ function defaultSample(p) {
  * opts.seed    – Math.random seed (default 1)
  * opts.visual  – pretendToBeVisual (needed for getComputedStyle checks)
  * opts.settle  – ms to wait after load (default 300)
+ * opts.url     – page address (e.g. with ?design=c)
+ * opts.storage – extra localStorage entries
  */
 async function boot(opts = {}) {
   const prompts = [], errors = [], spoken = [];
@@ -72,7 +74,7 @@ async function boot(opts = {}) {
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => { if (!closed) errors.push(String(e.message)); });
   const dom = new JSDOM(HTML, {
-    runScripts: 'dangerously', url: 'https://x.test/', pretendToBeVisual: !!opts.visual, virtualConsole: vc,
+    runScripts: 'dangerously', url: opts.url || 'https://x.test/', pretendToBeVisual: !!opts.visual, virtualConsole: vc,
     beforeParse(w) {
       if (opts.local) w.PISZ_LOCAL = true;
       w.Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -83,6 +85,7 @@ async function boot(opts = {}) {
       w.SpeechSynthesisUtterance = function (x) { this.text = x; };
       if (sample) w.claude = {use: async n => n === 'sample' ? async (p, o) => { prompts.push({p, o, kind: kind(p)}); return sample(p, o); } : null};
       if (opts.state) w.localStorage.setItem(KEY, JSON.stringify(opts.state));
+      for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, v);
     }
   });
   await wait(opts.settle ?? 300);

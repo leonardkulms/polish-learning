@@ -6,160 +6,272 @@
 <title>Pisz · Popraw · Powtórz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{const q=new URLSearchParams(location.search).get('design');if(q==="b"||q==="c")localStorage.setItem('pisz-design',q);const d=localStorage.getItem('pisz-design'),t=localStorage.getItem('pisz-theme');if(d==="c")document.documentElement.dataset.design='c';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-/* VOICE: a patient teacher's red pen — calm, exact, encouraging.
-   IDEA: a Polish squared exercise notebook (zeszyt w kratkę) corrected in red.
-   PICTURE: the live exercise sheet itself: German prompt, your ink, the red-pen fix.
-   COLOUR and TYPE: paper white + grid, fountain-pen blue ink, Polish red pen; Schibsted Grotesk + Caveat for corrections.
-   LAYOUT: red header strip, chapter tabs, the sheet, then error notebook, grammar table, vocabulary. */
+/* VOICE: a patient teacher's red pen – calm, exact, encouraging.
+   IDEA: a squared Polish exercise notebook (zeszyt w kratkę).
+   Two designs share one DOM:
+   - Cisza (default): quiet grid paper, one sentence per screen in very large type, only ink and red.
+   - Podróż (data-design=c): the story leads – a pencil map of the trip, exercises as a train ticket, words as postcards. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f1ec,#0f1114);--paper:light-dark(#ffffff,#171a1f);--grid:light-dark(#dfe7f1,#232832);
---ink:light-dark(#17181c,#e9eaee);--mute:light-dark(#5d6270,#9aa0ad);--blue:light-dark(#2340a8,#9db3ff);
---red:light-dark(#d21f3c,#ff6178);--redbg:light-dark(#fde8eb,#3a1820);--ok:light-dark(#1d7a4a,#6fd59f);--okbg:light-dark(#e4f5ec,#14301f);
---line:light-dark(#e4e1db,#2a2e36);--chip:light-dark(#ffffff,#1b1e24)}
+--bg:light-dark(#ffffff,#121318);--grid:light-dark(#edf1f6,#1c1f27);--paper:light-dark(#ffffff,#171920);
+--ink:light-dark(#111216,#ecedf1);--mute:light-dark(#5b6170,#9aa0ad);--faint:light-dark(#8a909c,#737987);
+--blue:light-dark(#1f3fbf,#9db3ff);--red:light-dark(#d1242a,#ff6b66);--redbg:light-dark(#fde5e4,#3a1a1c);
+--ok:light-dark(#1d7a4a,#6fd59f);--okbg:light-dark(#e2f4ea,#14301f);--line:light-dark(#dde3ea,#2a2e37);--chip:light-dark(#ffffff,#1b1e25);
+--f-ui:"Bricolage Grotesque",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;--f-hand:"Bricolage Grotesque",system-ui,sans-serif;
+--gs:24px;--r:4px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-design=c]{--bg:light-dark(#fbfaf5,#14140f);--grid:light-dark(#e0e6ee,#24251f);--paper:light-dark(#f4efe1,#211f18);
+--ink:light-dark(#1c1d22,#ecebe4);--mute:light-dark(#4a4d57,#a9a69a);--faint:light-dark(#6c6f78,#868377);
+--blue:light-dark(#2340a8,#9db3ff);--red:light-dark(#c81d36,#ff6b78);--line:light-dark(#d9d2bd,#3a372c);--chip:light-dark(#ffffff,#1b1a14);
+--f-ui:"DM Sans",system-ui,sans-serif;--f-mono:"DM Mono",ui-monospace,monospace;--f-hand:Caveat,cursive;--gs:20px;--r:10px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 var(--f-ui);overflow-x:clip;
+ background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:var(--gs) var(--gs);background-position:-1px -1px;background-attachment:local}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.top{position:sticky;top:0;z-index:5;background:#c81d36;color:#fff;padding:0 max(4vw,12px)}
-.top .in,.wrap{max-width:820px;margin:0 auto}
-.top.open{position:relative}
-.bar{display:flex;align-items:center;gap:12px;min-height:50px}
-.brand{display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;padding:6px 0;min-height:44px;text-align:left;flex:1 1 auto;min-width:0}
-.brand:focus-visible{outline:2px solid #fff;outline-offset:2px}
-h1{font-size:19px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-h1 span{font-weight:400;opacity:.75}
-.chev{flex:none;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);margin:-4px 2px 0;opacity:.8;transition:transform .2s}
-.brand[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:4px}
-.mini{display:flex;gap:6px;flex:none}
-.mini span{display:flex;align-items:baseline;gap:4px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.16);font-size:13px;white-space:nowrap}
-.mini b{font-size:14px}.mini span.done{background:#fff;color:#c81d36}.mini small{font-size:inherit}
-.more{padding:2px 0 16px}
-.more a{color:#fff;font-weight:700}
-.top p{margin:0;max-width:62ch;opacity:.92;font-size:15px}
-.prog{display:block;height:3px;margin:0 calc(-1*max(4vw,12px));background:rgba(255,255,255,.22)}
-.prog::after{content:"";display:block;height:100%;width:var(--p,0%);background:#fff;transition:width .4s}
-@media(max-width:520px){.bar{gap:8px}h1{font-size:15.5px}h1 span{display:none}.chev{width:7px;height:7px}.mini{gap:4px}.mini span{font-size:12px;padding:2px 7px}.mini b{font-size:13px}.mini span:nth-child(2){display:none}}
-@media(max-width:375px){.mini small{display:none}}
-.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
-.stats b{font-size:18px;display:block;line-height:1.1}
-.wrap{padding:0 max(4vw,12px) 60px}
-.chs{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 14px;scroll-snap-type:x proximity}
-.ch{flex:none;scroll-snap-align:start;text-align:left;background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px 10px;min-height:44px;width:150px}
-.ch small{display:block;color:var(--mute);font-size:13px}
-.ch strong{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
-.ch i::after{content:"";display:block;height:100%;width:var(--p);background:var(--red)}
-.ch[aria-current=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
-.sheet{position:relative;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;border-radius:6px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(0,0,0,.35);padding:20px 20px 22px 58px;min-height:360px}
-.sheet::before{content:"";position:absolute;left:40px;top:0;bottom:0;width:2px;background:var(--red);opacity:.45}
-.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.st{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--mute)}
-.st.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.st.rep.on{background:var(--red);border-color:var(--red);color:#fff}
-.lab{font-size:13px;color:var(--mute);margin:0 0 4px}
-.de{font-size:clamp(22px,4.4vw,30px);line-height:1.2;font-weight:700;margin:0 0 18px;text-wrap:balance}
-textarea{width:100%;font:500 20px/1.4 "Schibsted Grotesk",sans-serif;color:var(--blue);background:transparent;border:0;border-bottom:2px solid var(--blue);padding:6px 2px;resize:none;min-height:64px}
+a{color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- top: where am I, today, menu, episode progress ---------- */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top .in,.wrap{max-width:720px;margin:0 auto;padding-inline:24px}
+.bar{display:flex;align-items:center;gap:10px;min-height:56px}
+.where{flex:1 1 auto;display:flex;align-items:center;gap:8px;background:none;border:0;padding:8px 0;min-height:44px;text-align:left;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.where b{color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where::after{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 2px}
+.mini{flex:none;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--mute);white-space:nowrap}
+.mini b{color:var(--ink);font-weight:500}.mini.done b{color:var(--ok)}
+.icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:var(--r)}
+.icon svg{width:22px;height:22px}
+.prog{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding-bottom:10px}
+.prog span{height:4px;background:var(--line)}.prog span.d{background:var(--ink)}.prog span.c{background:var(--red)}
+.prog:empty{display:none}
+
+/* ---------- views ---------- */
+.wrap{padding-top:8px;padding-bottom:120px}
+.view>h2{font-size:30px;line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:18px 0 6px}
+.view>h3{font-size:19px;margin:30px 0 8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:56ch}
+
+/* ---------- the exercise sheet ---------- */
+.sheet{position:relative;min-height:360px;padding:18px 0 8px}
+.steps{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 22px}
+.steps b{color:var(--ink);font-weight:500}.steps b.rep{color:var(--red)}
+.lab{font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--mute);margin:0 0 6px}
+.de{font-size:clamp(30px,8.2vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.025em;margin:6px 0 26px;text-wrap:balance}
+textarea{display:block;width:100%;font:600 clamp(22px,5.6vw,27px)/1.35 var(--f-ui);color:var(--blue);background:transparent;border:0;border-bottom:3px solid var(--ink);padding:6px 0;resize:none;min-height:84px;border-radius:0}
 textarea:focus{outline:none;border-bottom-color:var(--red)}
-.dia{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
-.dia button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:19px;font-weight:500}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.b{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:700}
-.b.pri{background:var(--ink);color:var(--paper)}
-.b.red{background:var(--red);border-color:var(--red);color:#fff}
-.b.ghost{border-color:var(--line);font-weight:500}
+textarea::placeholder{color:var(--faint);font-weight:400}
+.dia{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px}
+.dia button{width:44px;height:44px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--chip);font-size:19px}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.b{min-height:48px;padding:0 20px;border-radius:var(--r);border:2px solid var(--ink);background:var(--chip);font-weight:700;font-size:16px}
+.b.pri,.b.red{background:var(--ink);border-color:var(--ink);color:var(--bg);min-height:56px;padding:0 26px;font-size:18px;font-weight:800}
+.b.ghost{border:0;background:none;padding:0 2px;min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;color:var(--ink)}
+.b.ghost.say{text-decoration:none;border:2px solid var(--ink);border-radius:var(--r);padding:0 16px}
 .b[disabled]{opacity:.5;cursor:default}
-.hint{margin-top:14px;padding:12px 14px;border-left:3px solid var(--blue);background:color-mix(in srgb,var(--paper) 85%,var(--blue));font-size:15px}
+.b.big{font-size:18px;min-height:56px}
+.used{font-size:13px;color:var(--red);font-family:var(--f-mono)}
+.hint,.neu,.why{margin:0 0 12px;padding:12px 0 12px 16px;border-left:3px solid var(--blue);font-size:16px}
 .hint p{margin:0 0 6px}.hint p:last-child{margin:0}
-.used{font-size:13px;color:var(--red);margin-left:auto}
-.mine{font-size:20px;color:var(--blue);margin:2px 0 4px}
-.mine del{color:var(--red);text-decoration-thickness:2px}
-.fixd{font:700 clamp(25px,5vw,30px)/1.25 Caveat,cursive;color:var(--red);margin:0 0 12px}
-.fixd ins{text-decoration:none;background:var(--redbg);border-radius:4px;padding:0 3px}
-.verdict{font:700 30px/1.1 Caveat,cursive;margin:0 0 8px}
+.neu b{color:var(--blue)}
+.why{white-space:pre-wrap;margin-top:6px}
+.verdict{font:800 30px/1.1 var(--f-hand);letter-spacing:-.01em;margin:0 0 14px}
 .verdict.ok{color:var(--ok)}.verdict.no{color:var(--red)}
-.errs{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:8px}
-.errs li{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:6px;padding:10px 12px}
-.errs .w{font-weight:700}.errs .w del{color:var(--red)}
-.errs .ru{display:block;font-size:15px;margin-top:2px}
-.tref{margin-top:8px;min-height:36px;padding:2px 10px;border-radius:8px;border:1px solid var(--blue);background:transparent;color:var(--blue);font-size:14px}
-.ref{font-size:15px;color:var(--mute);margin:0 0 4px}
-.ref b{color:var(--ink);font-weight:500}
-.lis{margin:14px 0 4px;gap:8px 10px}.lis>span[lang]{color:var(--ink);font-weight:500}.gt{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
-.neu{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--blue);background:color-mix(in srgb,var(--paper) 88%,var(--blue));font-size:15px;border-radius:0 6px 6px 0}.neu b{color:var(--blue)}
-.why{margin:4px 0 12px;padding:12px 14px;border-left:3px solid var(--blue);background:color-mix(in srgb,var(--paper) 88%,var(--blue));font-size:15px;white-space:pre-wrap;border-radius:0 6px 6px 0}
-.rd{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:19px;line-height:1.4}.rd small{display:block;font-size:15px;color:var(--mute)}
-.ex{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:6px}.ex li{padding:8px 12px;background:var(--paper);border:1px solid var(--line);border-radius:6px}.ex small{display:block;color:var(--mute);font-size:14px}
+.mine{font-size:clamp(22px,5.6vw,27px);line-height:1.35;font-weight:600;color:var(--blue);margin:0 0 6px}
+.mine del{color:color-mix(in srgb,var(--blue) 45%,var(--bg));text-decoration-color:var(--red);text-decoration-thickness:3px}
+.fixd{font:800 clamp(22px,5.6vw,27px)/1.35 var(--f-ui);color:var(--red);margin:0 0 20px}
+.fixd::before{content:"→ "}
+.fixd ins{text-decoration:none;background:var(--redbg);border-radius:3px;padding:0 3px}
+.errs{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:14px}
+.errs li{border-top:2px solid var(--ink);padding-top:12px}
+.errs .w{font-weight:800;font-size:18px}.errs .w del{color:var(--red);text-decoration-thickness:2px}
+.errs .ru{display:block;font-size:16px;margin:2px 0 4px}
+.tref{margin-top:6px;min-height:36px;padding:2px 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--chip);font-size:14px;font-family:var(--f-ui)}
+.ref{font-size:16px;color:var(--mute);margin:0 0 6px}.ref b{color:var(--ink);font-weight:600}
+.lis{margin:16px 0 4px;gap:8px 12px}.lis>span[lang]{color:var(--ink);font-weight:600}
+.rd{margin:0;padding-left:1.6em;display:grid;gap:12px;font-size:20px;line-height:1.45}.rd small{display:block;font-size:15px;color:var(--mute)}
+.ex{list-style:none;margin:4px 0 14px;padding:0;display:grid;gap:8px}.ex li{padding:8px 0 8px 14px;border-left:2px solid var(--line)}.ex small{display:block;color:var(--mute);font-size:14px}
 mark{background:var(--redbg);color:inherit;border-radius:3px;padding:0 2px}
-.fbox:empty{display:none}.fbox{margin-top:8px}.fts{display:flex;flex-wrap:wrap;gap:10px}.ft{width:auto;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}.ft th,.ft td{padding:4px 8px}.ft th{text-align:left;color:var(--mute);font-weight:500}.ft td{color:var(--blue)}
-.ex a{color:inherit}
-.modes{display:flex;gap:6px;margin:0 0 10px}.modes button{min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--chip);font-weight:700}.modes button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.b.big{font-size:18px;min-height:52px;padding:0 24px}
+.fbox:empty{display:none}.fbox{margin-top:8px}.fts{display:flex;flex-wrap:wrap;gap:10px}.ft{width:auto;font-size:14px;border:1px solid var(--line);background:var(--chip)}.ft th,.ft td{padding:4px 8px}.ft th{text-align:left;color:var(--mute);font-weight:500}.ft td{color:var(--blue)}
 .tw{cursor:pointer;border-radius:3px}.tw:hover,.tw.on{background:var(--redbg)}.tw:focus-visible{outline:2px solid var(--blue)}
-.gbar{position:sticky;bottom:8px;margin:12px 0 0;padding:10px 14px;background:var(--ink);color:var(--paper);border-radius:10px;font-size:15px;z-index:2}
-.rqi{margin:10px 0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}.rqi p{margin:0 0 8px;font-weight:500}
-.rqo.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.rqo.no{background:var(--redbg);border-color:var(--red);color:var(--red)}
-.cn{margin:12px 0;padding:10px 14px;border-left:3px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;font-size:15px}.cn ul{margin:6px 0 0;padding-left:1.2em}
-.good{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:15px;margin:0 0 12px}
-.msg{font-size:14px;color:var(--mute);margin:14px 0 0}
-.story{list-style:none;margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--blue);background:var(--paper);border-radius:0 8px 8px 0;font-size:15px;color:var(--mute)}
-.story li{padding:2px 0}.story b{color:var(--ink);font-weight:500}.story li.more{font-style:italic}.story li:last-child [lang=pl]{color:var(--ink)}
-.story-in{margin:0 0 12px;font-style:italic;color:var(--mute)}.sp{color:var(--blue);font-weight:700}
+.gbar{position:sticky;bottom:84px;margin:12px 0 0;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:var(--r);font-size:16px;z-index:2}
+.rqi{margin:12px 0;padding:12px 0;border-top:1px solid var(--line)}.rqi p{margin:0 0 8px;font-weight:600}
+.rqo{border:1.5px solid var(--line)!important;border-radius:var(--r)!important;padding:0 14px!important;text-decoration:none!important}
+.rqo.ok{background:var(--okbg);border-color:var(--ok)!important;color:var(--ok)}.rqo.no{background:var(--redbg);border-color:var(--red)!important;color:var(--red)}
+.cn{margin:14px 0;padding:10px 0 10px 16px;border-left:3px solid var(--red);font-size:16px}.cn ul{margin:6px 0 0;padding-left:1.2em}
+.good{border-left:3px solid var(--ok);color:var(--ok);padding:8px 0 8px 14px;font-size:16px;margin:0 0 14px;font-weight:600}
+.msg{font-size:14px;color:var(--mute);margin:16px 0 0}
+.story{list-style:none;margin:0 0 18px;padding:0;font-size:17px;color:var(--faint)}
+.story li{padding:1px 0}.story b{font-weight:600}.story li.more{font-style:italic;font-size:14px}.story li:last-child{color:var(--mute)}
+.story-in{margin:0 0 16px;font-style:italic;color:var(--mute)}.sp{color:var(--blue);font-weight:700}
 .load{color:var(--mute);font-style:italic;margin:30px 0}
-h2{font-size:22px;line-height:1.2;margin:34px 0 10px}
-details{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-top:10px}
-summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px;list-style-position:inside}
-details .bd{padding:0 16px 16px}
+
+/* ---------- tables, notebook, chapters ---------- */
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--line)}
-th{font-size:13px;color:var(--mute);font-weight:500}
-td.id{font-weight:800;color:var(--red);white-space:nowrap}
-td.lv{white-space:nowrap;color:var(--mute);font-size:13px}td.fm{color:var(--blue);font-weight:500}
+th,td{text-align:left;vertical-align:top;padding:9px 6px;border-top:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);font-weight:500;font-family:var(--f-mono)}
+td.id{font-family:var(--f-mono);color:var(--red);white-space:nowrap}
+td.lv{white-space:nowrap;color:var(--mute);font-size:13px}td.fm{color:var(--blue);font-weight:600}
 tr.hl td{background:var(--redbg)}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
-.tabs button{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:14px}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.book{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.book li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
-.book li:first-child{border-top:0}
-.book del{color:var(--red)}.book .f{font-weight:700;color:var(--blue)}
-.book small{color:var(--mute);margin-left:auto;white-space:nowrap}
-.vo{color:var(--blue);margin:0;line-height:1.8}
-.priv{margin-top:26px;padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-size:15px}
-.priv h2{margin:0 0 8px;font-size:19px}.priv ul{margin:8px 0 12px;padding-left:1.2em}.priv li{margin:4px 0}.priv .row{gap:8px}
-.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px;font-size:14px;color:var(--mute)}
-.foot a{color:inherit}
-@media(max-width:600px){.sheet{padding:16px 14px 18px 30px}.sheet::before{left:18px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-size:13px;font-weight:400}.stack td:empty{display:none}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+.tabs button{flex:none;min-height:38px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--chip);font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.book{list-style:none;margin:0;padding:0}
+.book li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.book del{color:var(--red)}.book .f{font-weight:800;color:var(--blue);font-size:19px}
+.book .r{font-family:var(--f-mono);font-size:12px;color:var(--mute)}
+.book small{color:var(--mute);margin-left:auto;white-space:nowrap;font-size:13px}
+.count{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em;margin:8px 0 2px}
+.chs{display:grid;gap:0}
+.toc{border-top:1px solid var(--line);padding:4px 0}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;padding:12px 0;min-height:56px}
+.ch small{color:var(--mute);font-size:13px;grid-column:2}
+.ch small:first-child{grid-column:3;grid-row:1;font-family:var(--f-mono);font-size:12px;white-space:nowrap}
+.ch .n{grid-column:1;grid-row:1/span 2;font-family:var(--f-mono);font-size:13px;color:var(--mute);width:2.2em}
+.ch strong{grid-column:2;grid-row:1;font-size:19px;line-height:1.25;font-weight:700}
+.ch i{display:none}
+.ch[aria-current=true] .n{color:var(--red)}.ch[aria-current=true] strong{color:var(--red)}
+.toc details{margin:0 0 10px 3.2em}
+.toc summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.toc .body{padding:4px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 28px}
+.cols h4{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:8px 0 4px}
+.cols ol,.cols ul{list-style:none;margin:0;padding:0;font-size:15px}
+.cols li{padding:4px 0;border-top:1px solid var(--line)}
+.cols .id{font-family:var(--f-mono);color:var(--red);font-size:12px;margin-right:6px}
+.cols .vo li{display:flex;justify-content:space-between;gap:12px}.cols .vo [lang]{color:var(--blue);font-weight:600}.cols .vo span:last-child{color:var(--mute);text-align:right}
+.ep{font-style:italic;color:var(--mute);margin:0 0 8px}
+
+/* ---------- vocabulary trainer ---------- */
+.seg{display:flex;gap:22px;margin:4px 0 18px;flex-wrap:wrap;align-items:center}
+.seg button{border:0;background:none;padding:6px 0;min-height:44px;font-size:16px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.seg select{font:inherit;font-size:15px;min-height:40px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--chip);color:var(--ink);padding:0 8px}
+.boxes{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--mute);margin:0 0 8px}
+.boxes b{color:var(--ink);font-weight:500;font-size:14px;margin-right:4px}
+.vcard{margin:28px 0 0}
+.vcard .meta{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.vword{font-size:clamp(44px,14vw,72px);line-height:1;font-weight:800;letter-spacing:-.035em;margin:10px 0 30px;overflow-wrap:anywhere}
+.vin{display:block;width:100%;font:600 clamp(26px,7vw,34px)/1.3 var(--f-ui);color:var(--blue);background:transparent;border:0;border-bottom:3px solid var(--ink);padding:6px 0;border-radius:0}
+.vin:focus{outline:none;border-bottom-color:var(--red)}
+.vres{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:6px}
+.vres span[lang]{font-size:clamp(26px,7vw,34px);line-height:1.3;font-weight:700;color:var(--blue)}
+.vres b{font-size:17px;font-weight:800;padding-bottom:6px;white-space:nowrap}
+.vres b.ok{color:var(--ok)}.vres b.no{color:var(--red)}
+.vfix{font-size:clamp(24px,6.4vw,30px);font-weight:800;color:var(--red);margin:8px 0 0}
+.lvl{display:flex;align-items:center;gap:14px;margin:26px 0 0;font-size:15px;color:var(--mute)}
+.lvl i{display:flex;gap:8px}.lvl i span{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.lvl i span.d{background:var(--ink);border-color:var(--ink)}.lvl i span.c{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px var(--redbg)}
+
+/* ---------- settings, intro ---------- */
+.set{border-top:1px solid var(--line);padding:16px 0}
+.set h3{font-size:16px;margin:0 0 10px}
+.set p{margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--chip);font-weight:600}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px 18px;font-size:14px;color:var(--mute)}
+.stats b{font-size:26px;display:block;line-height:1.1;color:var(--ink);font-weight:800}
+.priv ul{margin:8px 0 12px;padding-left:1.2em}.priv li{margin:4px 0}
+.intro ol{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:18px}
+.intro li{display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.intro li p{margin:0;grid-column:2}.intro li b{width:1.1em;font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--red);grid-row:span 2;line-height:1}
+.intro li span{font-weight:800;font-size:19px}
+
+/* ---------- bottom tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabbar button{border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.tabbar button::before{content:"";width:6px;height:6px;border-radius:50%}
+.tabbar button[aria-current=page]{color:var(--ink)}.tabbar button[aria-current=page]::before{background:var(--red)}
+.tabbar b{font-family:var(--f-mono);font-weight:500;color:var(--red);white-space:nowrap}
+
+/* ---------- Podróż: map, ticket, postcard ---------- */
+.trip{display:none}
+:root[data-design=c] .trip{display:block;position:relative;height:200px;margin:0 -8px}
+.trip svg{position:absolute;inset:0;width:100%;height:100%}
+.trip .city{position:absolute;font:600 20px/1 Caveat,cursive;color:var(--mute);transform:translate(-50%,0)}
+.trip .city.on{color:var(--red);font-size:23px;font-weight:700}
+.trip .day{position:absolute;left:8px;top:6px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--mute)}
+.stamp{position:absolute;right:6px;top:70px;width:84px;height:84px;border-radius:50%;border:2px solid var(--blue);color:var(--blue);display:grid;place-items:center;text-align:center;transform:rotate(-14deg);opacity:.85;font-family:var(--f-mono);font-size:10px;line-height:13px;letter-spacing:.06em}
+.stamp b{display:block;font-size:17px;line-height:20px}
+:root[data-design=c] .sheet{background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:0 18px 20px;margin-top:8px;min-height:300px}
+:root[data-design=c] .sheet::before,:root[data-design=c] .sheet::after{content:"";position:absolute;top:34px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
+:root[data-design=c] .sheet::before{left:-9px;clip-path:inset(0 0 0 50%)}
+:root[data-design=c] .sheet::after{right:-9px;clip-path:inset(0 50% 0 0)}
+:root[data-design=c] .steps{margin:0 -18px 16px;padding:12px 18px;border-bottom:2px dashed var(--line);display:flex;justify-content:space-between;color:var(--mute)}
+:root[data-design=c] .steps::after{content:"BILET";color:var(--red)}
+:root[data-design=c] .de{font-size:clamp(25px,6.6vw,34px);letter-spacing:-.015em;margin-bottom:18px}
+:root[data-design=c] textarea,:root[data-design=c] .vin{border:1.5px solid var(--ink);border-radius:8px;background:var(--chip);padding:10px 12px;font-weight:500;font-size:20px}
+:root[data-design=c] .verdict{font-size:36px;font-weight:700}
+:root[data-design=c] .fixd{font:700 30px/1.25 Caveat,cursive}
+:root[data-design=c] .fixd::before{content:""}
+:root[data-design=c] .mine{font-size:21px;font-weight:500}
+:root[data-design=c] .neu{border-left:0;padding-left:0;font:600 20px/1.2 Caveat,cursive;color:var(--mute)}
+:root[data-design=c] .neu b{color:var(--mute)}
+:root[data-design=c] .neu::before{content:"✎ "}
+:root[data-design=c] .b.pri,:root[data-design=c] .b.red{border-radius:12px}
+:root[data-design=c] .errs li{border-top:2px dashed var(--line)}
+:root[data-design=c] .vcard{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:14px;transform:rotate(.6deg);box-shadow:-6px 10px 0 -2px color-mix(in srgb,var(--paper) 70%,var(--ink))}
+:root[data-design=c] .vcard>.l,:root[data-design=c] .vcard>.r{display:flex;flex-direction:column;gap:6px}
+:root[data-design=c] .vcard>.sep{background:var(--line)}
+:root[data-design=c] .vword{font-size:clamp(30px,8.5vw,40px);margin:auto 0 0}
+:root[data-design=c] .vcard .post{align-self:flex-end;width:50px;height:58px;border:2px solid var(--red);padding:3px}
+:root[data-design=c] .vcard .post span{display:grid;place-items:center;width:100%;height:100%;background:var(--red);color:#fff;font:500 11px var(--f-mono)}
+:root[data-design=c] .vin{font:600 26px/1.2 Caveat,cursive;padding:6px 8px;margin-top:auto}
+:root[data-design=c] .vres{flex-direction:column;align-items:flex-start;border-bottom:1.5px solid var(--ink);margin-top:auto}
+:root[data-design=c] .vres span[lang]{font:700 28px/1.1 Caveat,cursive}
+:root[data-design=c] .tabbar button::before{display:none}
+:root[data-design=c] .tabbar button[aria-current=page]{color:var(--red)}
+.vcard .sep,.vcard .post{display:none}
+:root[data-design=c] .vcard .sep,:root[data-design=c] .vcard .post{display:block}
+
+@media(min-width:700px){.wrap{padding-top:20px}.sheet{padding-top:28px}}
+@media(max-width:600px){.top .in,.wrap{padding-inline:18px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-size:13px;font-weight:400}.stack td:empty{display:none}
+ :root[data-design=c] .vcard{grid-template-columns:1fr;transform:none}:root[data-design=c] .vcard>.sep{display:none}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .28s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="in bar">
-<button class="brand" id="hdr" aria-expanded="false" aria-controls="more"><h1>Pisz. Popraw. Powtórz.<span> Polnisch</span></h1><i class="chev" aria-hidden="true"></i></button>
-<div class="mini" id="mini" aria-label="Heute"></div>
-</div>
-<div class="in more" id="more" hidden>
-<p>Du übersetzt deutsche Sätze ins Polnische, mit nichts als dem, was du schon gelernt hast. Fehler werden sofort korrigiert, mit der Regel in einem Satz und der genauen Zeile der Grammatiktabelle. Jeder Fehler kommt in einem neuen Satz zurück, bis du ihn ohne Hilfe richtig schreibst.</p>
-<p class="about"><a href="kapitel.html">Alle Kapitel →</a> &nbsp; <a href="about.html">So lernst du hier →</a></p>
-<div class="stats" id="stats"></div>
-</div><i class="prog" id="prog" aria-hidden="true"></i></header>
+<button class="where" id="where" aria-label="Kapitel wählen"><span id="whereN">01</span><b id="whereT">Ankunft in Krakau</b></button>
+<span class="mini" id="mini" title="Sätze heute"></span>
+<button class="icon" id="menu" aria-label="Einstellungen und Daten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div><div class="in prog" id="prog" aria-hidden="true"></div></header>
 <main class="wrap">
-<nav class="chs" id="chs" aria-label="Kapitel"></nav>
-<div class="modes" role="tablist" aria-label="Übungsart"><button role="tab" data-m="write">Schreiben</button><button role="tab" data-m="listen">Hören</button></div>
+<section class="view" id="v-story" aria-label="Geschichte">
+<div class="trip" id="trip" aria-hidden="true"></div>
 <section class="sheet" id="sheet" aria-live="polite"></section>
-<h2>Wiederholung</h2>
-<div id="rev"></div>
-<h2>Fehlerheft</h2>
-<div id="book"></div>
-<details id="tbl"><summary>Grammatiktabelle</summary><div class="bd"><div class="tabs" id="tabs"></div><div id="tblbody"></div><p class="msg" id="tblnote">Tabelle öffnen, während du schreibst, zählt als Hilfe.</p></div></details>
-<details id="voc"><summary>Wortschatz und Lesetexte bis zum aktuellen Kapitel</summary><div class="bd" id="vocbody"></div></details>
-<section class="priv" id="priv" hidden aria-labelledby="privh"></section>
-<div class="foot"><span class="msg" style="margin:0;flex-basis:100%">Zusätzliche Sätze: <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba.org</a>, CC BY 2.0 FR. Formen: SGJP/Morfeusz (IPI PAN), BSD-Lizenz.</span><a href="kapitel.html">Alle Kapitel</a><a href="about.html">Über die App</a><span id="mode">Korrektur: wird geladen …</span><button class="b ghost" id="snd" aria-pressed="true">Ton an</button><button class="b ghost" id="reset">Fortschritt zurücksetzen</button></div>
+</section>
+<section class="view" id="v-words" hidden aria-labelledby="h-words"><h2 id="h-words">Słówka</h2><div id="words"></div></section>
+<section class="view" id="v-book" hidden aria-labelledby="h-book"><h2 id="h-book">Heft</h2><div id="book"></div><h3>Regeln im Gedächtnis</h3><div id="rev"></div></section>
+<section class="view" id="v-chapters" hidden aria-labelledby="h-chs"><h2 id="h-chs">Kapitel</h2><p class="lead">Leo und Caro besuchen Kasia in Krakau – 22 Episoden, jede mit ihrer Grammatik und ihren Wörtern.</p><nav class="chs" id="chs" aria-label="Kapitel"></nav></section>
+<section class="view" id="v-table" hidden aria-labelledby="h-tbl"><h2 id="h-tbl">Grammatiktabelle</h2><div id="tbl"><div class="tabs" id="tabs"></div><div id="tblbody"></div><p class="msg" id="tblnote">Die Tabelle öffnen, während du schreibst, zählt als Hilfe.</p></div></section>
+<section class="view" id="v-more" hidden aria-labelledby="h-more"><h2 id="h-more">Einstellungen</h2>
+<div class="set"><h3>Bisher</h3><div class="stats" id="stats"></div></div>
+<div class="set"><h3>Design</h3><div class="opts" id="dsg"><button data-d="b">Cisza – ruhig</button><button data-d="c">Podróż – Reisetagebuch</button></div></div>
+<div class="set"><h3>Darstellung</h3><div class="opts" id="thm"><button data-t="">Wie das Gerät</button><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div></div>
+<div class="set"><h3>Ton</h3><div class="opts"><button id="snd" aria-pressed="true">Ton an</button></div></div>
+<div class="set"><h3>Korrektur</h3><p id="mode">wird geladen …</p><div class="opts"><button id="tblopen">Grammatiktabelle</button><button id="introopen">So lernst du hier</button></div></div>
+<div class="set priv" id="priv" hidden aria-labelledby="privh"></div>
+<div class="set"><button class="b ghost" id="reset">Fortschritt zurücksetzen</button></div>
+<p class="msg">Zusätzliche Sätze: <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba.org</a>, CC BY 2.0 FR. Formen: SGJP/Morfeusz (IPI PAN), BSD-Lizenz.</p>
+</section>
+<section class="view intro" id="v-intro" hidden aria-labelledby="h-intro"><h2 id="h-intro">Pisz. Popraw. Powtórz.</h2>
+<p class="lead">Polnisch lernen, indem du eine Geschichte übersetzt: Leo und Caro aus Berlin besuchen Kasia in Krakau.</p>
+<ol><li><b>1</b><span>Pisz – schreiben</span><p>Du übersetzt Satz für Satz ins Polnische, nur mit dem, was du schon gelernt hast.</p></li>
+<li><b>2</b><span>Popraw – korrigieren</span><p>Jeder Fehler wird sofort korrigiert, mit der Regel in einem Satz.</p></li>
+<li><b>3</b><span>Powtórz – wiederholen</span><p>Fehler kommen in neuen Sätzen zurück, bis du sie ohne Hilfe richtig schreibst. Wörter übst du im Karteikasten.</p></li></ol>
+<p class="lead" id="introlocal" hidden>Alles bleibt lokal: keine KI, kein Konto, kein Server – dein Fortschritt liegt nur in diesem Browser.</p>
+<button class="b pri" id="introgo">Los geht's</button></section>
 </main>
+<nav class="tabbar" aria-label="Bereiche"><div class="in"><button data-v="story" aria-current="page">Geschichte</button><button data-v="words">Wörter</button><button data-v="book"><span>Heft<b id="bookn"></b></span></button></div></nav>
 <script>
 {
 const C=[
@@ -212,6 +324,9 @@ const storyDone=c=>c.s.every((_,i)=>S.done[c.n+'.'+i]);
 function fixStory(){if((S.sv||0)>=4)return;
  Object.keys(S.done).forEach(k=>delete S.done[k]);S.read={};S.sv=4;S.run=0;S.blk=0}
 fixStory();
+// words of earlier chapters count as met (no "Neues Wort" lines for them after this feature arrived)
+function fixVs(){if(S.vs||!S.count)return;S.vs={};C.forEach(c=>{if(c.n<S.ch)c.vo.split(/,\s*/).forEach(v=>v.replace(/\(.*?\)/g,'').split('/').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{S.vs[x]=1}))})}
+fixVs();
 const cleanForm=f=>String(f||'').replace(/\([^)]*\)/g,' ').replace(/[„“"'.!?,;:–—]/g,' ').replace(/\s+/g,' ').trim();
 function fixQueue(){S.queue=(S.queue||[]).filter(q=>{q.form=cleanForm(q.form);return q.form&&q.form!=='streichen'})}
 fixQueue();
@@ -515,7 +630,7 @@ function fallbackRep(q){const mx=Math.max(q.ch||1,S.ch),rc=recentSet(),seen=S.ts
  C.forEach(c=>{if(c.n>mx)return;c.s.forEach((x,i)=>{if(!S.done[c.n+'.'+i]||(q.s0&&x[0]===q.s0.de)||rc.has(norm(x[1])))return;if(hasForm([x[1],...x[2]],q.form))own.push(seed(c.n+'.'+i))})});
  const fresh=tat.filter(x=>x.fresh),pool=fresh.length?fresh:tat.length?tat:own;   // real Tatoeba sentences first
  if(!pool.length)return null;const s=pool[Math.floor(Math.random()*pool.length)];return Object.assign({},s,{gen:true,id:null})}
-async function start(auto){if(S.mode==='listen'&&hasTTS){startListen(auto);return}++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
+async function start(auto){++tok;phase="write";help=false;hlRow=null;$('#ans')&&($('#ans').value='');
  let p=pick(),s=null;
  if(p&&p.drill){s=drillLocal()||drillTake();if(s){cur={type:'drill',s};renderTask();return}p=pick(false,true)}
  if(p&&p.rev){s=revTake();if(s){cur={type:'rev',s};renderTask();return}p=pick(true,true)}
@@ -580,7 +695,8 @@ function chime(k){const c=SND[k];if(!c||!snd||!actx)return;try{const [notes,gap]
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3*vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)})})}catch(e){}}
 function listen(t){return `<div class="row lis"><span class="lab" style="margin:0">Anhören:</span><span lang="pl">${esc(t)}</span>${hasTTS?`<button class="b ghost say" data-t="${esc(t)}" aria-label="Vorlesen">▶ Vorlesen</button>`:''}</div>`}
 function msg(t){const m=$('#msg');if(m)m.textContent=t}
-function steps(){const rep=cur&&(cur.type==='rep'||cur.type==='rev');return `<div class="steps"><span class="st ${phase==='write'?'on':''}">Pisz · schreiben</span><span class="st ${phase==='fix'?'on':''}">Popraw · korrigieren</span><span class="st rep ${rep?'on':''}">Powtórz · wiederholen</span></div>`}
+function steps(){const rep=cur&&(cur.type==='rep'||cur.type==='rev'),w=t=>`<b${t==='Powtórz'?' class="rep"':''}>${t}</b>`;
+ return `<p class="steps" aria-hidden="true"><span>${phase==='write'&&!rep?w('Pisz'):'Pisz'} → ${phase==='fix'?w('Popraw'):'Popraw'} → ${rep?w('Powtórz'):'Powtórz'}</span></p>`}
 const WRX=/([\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+)/;
 function wrapW(t){return String(t).split(WRX).map((x,k)=>k%2?`<span class="tw" role="button" tabindex="0">${esc(x)}</span>`:esc(x)).join('')}
 const GLK={};for(const k in GL)GLK[k.toLowerCase()]=k;   // case-insensitive gloss keys (Morfeusz lemmas are lowercase: polak → Polak)
@@ -608,43 +724,7 @@ ${(CN[c.n]||[]).length?`<div class="cn"><b>Achtung, Deutsch:</b> ${CN[c.n].map(e
  document.querySelectorAll('.say').forEach(b=>b.onclick=()=>say(b.dataset.t));
  if($('#wfree'))$('#wfree').onclick=()=>renderWrite(c.n,()=>renderReading(c,next,back));
  $('#rdgo').onclick=()=>{S.read[c.n]=1;save();phase='write';if(end){renderTop();start();return}if(back){cur=back}else{help=false;cur={type:'new',s:next}}renderTask()}}
-function listenPool(){const pool=[];C.slice(0,S.ch).forEach(c=>{c.s.forEach((x,i)=>{if(S.done[c.n+'.'+i])pool.push({pl:x[1],de:x[0],ch:c.n})});if(!c.story&&(S.read[c.n]||c.s.some((_,i)=>S.done[c.n+'.'+i])))(c.rd||[]).forEach(x=>pool.push({pl:x[0].replace(/^–\s*/,''),de:x[1].replace(/^–\s*/,''),ch:c.n}))});
- TAT.forEach(x=>{if(x[0]<=S.ch)pool.push({pl:x[2],de:x[1],ch:x[0],tat:x[4]})});return pool}
-function startListen(auto){++tok;phase='write';help=false;const seen=new Set(S.lseen||[]),rc=recentSet();let pool=listenPool().filter(x=>!seen.has(x.pl)&&!rc.has(norm(x.pl)));if(!pool.length)pool=listenPool();
- if(!pool.length){$('#sheet').innerHTML='<p class="load">Noch keine bekannten Sätze zum Hören – übe erst ein paar Sätze im Schreib-Modus.</p>';return}
- const s=pool[Math.floor(Math.random()*pool.length)];cur={type:'listen',s};renderListen();if(auto)say(s.pl)}
-function renderListen(){const s=cur.s,v=plVoice();
- $('#sheet').innerHTML=`<div class="pop"><p class="lab">Hören · schreibe auf Polnisch, was du hörst</p>
-<div class="row" style="margin:6px 0 16px"><button class="b red big" id="pl1">▶ Abspielen</button><button class="b ghost" id="pl2">Langsam</button><button class="b ghost" id="hde">Deutsch zeigen</button></div>
-<p class="ref" id="dehint" hidden>${esc(s.de)}</p>
-<label class="lab" for="ans">Was hast du gehört?</label>
-<textarea id="ans" rows="2" lang="pl" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Schreibe hier …"></textarea>
-<div class="dia" aria-label="Polnische Buchstaben">${'ąćęłńóśźż'.split('').map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>
-<div class="row"><button class="b pri" id="go">Prüfen</button><button class="b ghost" id="sol">Lösung</button></div>
-<p class="msg" id="msg">${v?'Stimme: '+esc(v.name):'Keine polnische Stimme gefunden – die Aussprache kann falsch klingen.'}</p></div>`;
- $('#pl1').onclick=()=>say(s.pl,.9);$('#pl2').onclick=()=>say(s.pl,.65);
- $('#hde').onclick=()=>{help=true;$('#dehint').hidden=false;$('#hde').remove()};
- const t=$('#ans');t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checkListen()}});
- $('#go').onclick=()=>checkListen(false);$('#sol').onclick=()=>checkListen(true);
- document.querySelectorAll('.dia button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>ins(b.dataset.c)})}
 const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L');
-function checkListen(give){if(phase!=='write'||!cur||cur.type!=='listen')return;const s=cur.s,a=give?'':$('#ans').value.trim();if(!a&&!give){$('#ans').focus();return}
- unlock();const ok=!give&&norm(a)===norm(s.pl),near=!ok&&!give&&norm(strip(a))===norm(strip(s.pl));
- S.lst=S.lst||{n:0,ok:0};S.lst.n++;if(ok&&!help)S.lst.ok++;S.lseen=[...(S.lseen||[]),s.pl].slice(-40);remember(s.pl);
- const t0=today();if(S.day!==t0){S.day=t0;S.today=0}S.today++;const goal=S.today===GOAL;save();phase='fix';
- if(ok||goal)chime(goal?'goal':'ok');
- const aw=a.split(/\s+/).filter(Boolean),cw=s.pl.split(/\s+/).filter(Boolean),[A,B]=lcs(aw.map(norm),cw.map(norm));
- $('#sheet').innerHTML=`<div class="pop"><p class="lab">Hören</p>
-${ok?`<p class="verdict ok">Dobrze! Alles verstanden.</p>`:near?`<p class="verdict no">Fast – nur Sonderzeichen.</p>`:`<p class="verdict no">${give?'Lösung':'Popraw.'}</p>`}
-${a?`<p class="mine">${aw.map((x,i)=>A.has(i)||ok?esc(x):`<del>${esc(x)}</del>`).join(' ')}</p>`:''}
-<p class="fixd" lang="pl">${cw.map((x,j)=>B.has(j)||ok?esc(x):`<ins>${esc(x)}</ins>`).join(' ')}</p>
-<p class="ref">${esc(s.de)}</p>
-${goal?`<p class="good">Tagesziel geschafft: ${GOAL} Sätze heute.</p>`:''}
-<div class="row" style="margin-top:12px"><button class="b ghost" id="again">▶ Nochmal hören</button><button class="b red" id="nx">Weiter</button></div>
-<p class="msg" id="msg">${s.tat?`Satz: <a href="https://tatoeba.org/de/sentences/show/${s.tat}" target="_blank" rel="noopener">Tatoeba #${s.tat}</a> (CC BY 2.0 FR) · `:''}Hören: ${S.lst.ok} von ${S.lst.n} fehlerfrei</p></div>`;
- $('#again').onclick=()=>say(s.pl,.9);$('#nx').onclick=()=>start(true);$('#nx').focus({preventScroll:true});renderTop()}
-function setMode(m){if(m==='listen'&&!hasTTS){msg('Dieser Browser hat keine Sprachausgabe – Hören geht hier nicht.');return}S.mode=m;save();renderModes();start(m==='listen')}
-function renderModes(){document.querySelectorAll('.modes button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.m===(S.mode||'write')));b.onclick=()=>setMode(b.dataset.m)})}
 function canWrite(ch){return !!(sample&&!aiOff&&WT[ch]&&!(S.wrote||{})[ch])}
 function renderWrite(ch,back){++tok;phase='write';cur=null;const c=C[ch-1];
  $('#sheet').innerHTML=`<div class="pop"><p class="lab">Kapitel ${ch} · ${esc(c.ti)} · Freies Schreiben</p>
@@ -697,7 +777,7 @@ ${newRows(s).map(r=>{const give=toks(s.pl).every(w=>toks(r.forms).includes(w));r
 <div class="dia" aria-label="Polnische Buchstaben">${'ąćęłńóśźż'.split('').map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>
 <div class="row"><button class="b pri" id="go">Prüfen</button>${C[(s.ch||S.ch)-1]&&C[(s.ch||S.ch)-1].rd.length&&!storyOpen(C[(s.ch||S.ch)-1])?'<button class="b ghost" id="rdb">Lesetext</button>':''}<button class="b ghost" id="hb">Hilfe</button><button class="b ghost" id="sol">Lösung</button>${help?'<span class="used">Hilfe benutzt</span>':''}</div>
 <div id="hint"></div><p class="msg" id="msg"></p></div>`;
- const t=$('#ans');t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();check()}});
+ $('#prog').innerHTML=epSegs();const t=$('#ans');t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();check()}});
  $('#go').onclick=check;$('#sol').onclick=reveal;if($('#rdb'))$('#rdb').onclick=()=>{const c=C[(cur.s.ch||S.ch)-1],keep=cur,val=$('#ans').value;renderReading(c,null,keep);$('#rdgo').addEventListener('click',()=>{const t=$('#ans');if(t)t.value=val})};$('#hb').onclick=showHint;
  document.querySelectorAll('.dia button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>ins(b.dataset.c)});
  if(help)showHint();if(window.matchMedia&&matchMedia('(min-width:700px)').matches)t.focus()}
@@ -759,39 +839,145 @@ function renderDone(){const c=C[S.ch-1],nx=C[S.ch];phase='done';
 <div class="row">${nx?`<button class="b red" id="nxc">Weiter mit Kapitel ${nx.n}: ${esc(nx.ti)}</button>`:''}${sample&&!aiOff?'<button class="b pri" id="mo">Mehr Sätze von Claude</button>':''}<button class="b ghost" id="rc">Kapitel neu üben</button></div><p class="msg" id="msg"></p></div>`;
  if(nx)$('#nxc').onclick=()=>setCh(nx.n);if($('#mo'))$('#mo').onclick=more;
  $('#rc').onclick=()=>{c.s.forEach((_,i)=>delete S.done[c.n+'.'+i]);save();renderTop();start()}}
+/* ---------- shell: header, views, chapters, notebook, settings ---------- */
+let view='story';const ROOT=document.documentElement;
+function showView(v){if(!$('#v-'+v))return;const was=view;view=v;
+ document.querySelectorAll('main>.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+ document.querySelectorAll('.tabbar button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(v==='table'&&phase==='write'&&cur&&cur.s&&!help){help=true;const r=$('#sheet .row');if(r&&!r.querySelector('.used'))r.insertAdjacentHTML('beforeend','<span class="used">Hilfe benutzt</span>')}
+ if(v==='words'&&was!=='words')renderWords();
+ if(v==='book')renderBook();if(v==='chapters')renderChapters();
+ const se=document.scrollingElement;if(se)se.scrollTop=0}
+function epSegs(){const c=C[S.ch-1];if(!c||!c.story)return '';const k=cur&&cur.s&&phase!=='done'?storyIdx(cur.s):-1;
+ return c.s.map((_,i)=>`<span class="${S.done[c.n+'.'+i]?'d':i===k?'c':''}"></span>`).join('')}
 function renderTop(){const pct=S.count?Math.round(S.correct/S.count*100):0;
- const td=S.day===today()?S.today:0,nd=dueRows().length;
- $('#mini').innerHTML=`<span title="Sätze heute"${td>=GOAL?' class="done"':''}><b>${td}/${GOAL}</b><small>heute</small></span><span title="Regeln fällig"><b>${nd}</b><small>fällig</small></span><span title="im Fehlerheft"><b>${S.queue.length}</b><small>offen</small></span>`;
- {const pg=$('#prog');if(pg)pg.style.setProperty('--p',Math.min(100,Math.round(td/GOAL*100))+'%')}
- $('#stats').innerHTML=`<span><b>${td}/${GOAL}</b>heute${td>=GOAL?' · Ziel erreicht':''}</span><span><b>${nd}</b>Regeln fällig</span><span><b>${S.count}</b>Sätze geschrieben</span><span><b>${pct}%</b>auf Anhieb richtig</span><span><b>${S.queue.length}</b>im Fehlerheft</span><span><b>${S.mastered}</b>Fehler ausgemerzt</span>`;
- $('#chs').innerHTML=C.map(c=>{const d=c.s.filter((_,i)=>S.done[c.n+'.'+i]).length;return `<button class="ch" data-n="${c.n}" aria-current="${c.n===S.ch}"><small>Kapitel ${c.n} · ${c.story&&c.n<S.ch&&!d?'neue Episode':d+'/'+c.s.length}</small><strong>${esc(c.ti)}</strong><small>${esc(c.sub)}</small><i style="--p:${Math.round(d/c.s.length*100)}%"></i></button>`}).join('');
- document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>setCh(+b.dataset.n));
- $('#vocbody').innerHTML=C.filter(c=>c.n<=S.ch).map(c=>`<p class="lab" style="margin-top:8px">Kapitel ${c.n}</p><p class="vo" lang="pl">${esc(c.vo)}</p>${c.rd.length&&!storyOpen(c)?`<p class="ref" lang="pl" style="margin-top:6px">${esc(c.rd.map(x=>x[0]).join(' '))}</p><p class="msg" style="margin-top:2px">${esc(c.rd.map(x=>x[1]).join(' '))}</p>`:''}`).join('')}
-function setCh(n){adv=0;S.ch=n;tabCh=n;save();renderTop();renderTable();start();const b=$(`.ch[data-n="${n}"]`);b&&b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}
+ const td=S.day===today()?S.today:0,nd=dueRows().length,c=C[S.ch-1];
+ $('#whereN').textContent=String(S.ch).padStart(2,'0')+' ·';$('#whereT').textContent=c.story?c.story.t:c.ti;
+ const m=$('#mini');m.innerHTML=`<b>${td}</b> / ${GOAL} heute`;m.classList.toggle('done',td>=GOAL);
+ $('#prog').innerHTML=epSegs();
+ $('#stats').innerHTML=`<span><b>${td}/${GOAL}</b>heute${td>=GOAL?' · Ziel erreicht':''}</span><span><b>${nd}</b>Regeln fällig</span><span><b>${S.count}</b>Sätze geschrieben</span><span><b>${pct}%</b>auf Anhieb richtig</span><span><b>${S.queue.length}</b>im Fehlerheft</span><span><b>${S.mastered}</b>Fehler ausgemerzt</span><span><b>${Object.values(S.vt||{}).filter(x=>x.b>=5).length}</b>Wörter gelernt</span>`;
+ $('#bookn').textContent=S.queue.length?' · '+S.queue.length:'';
+ if(view==='chapters'||!$('#chs').firstChild)renderChapters();if(ROOT.dataset.design==='c')renderTrip()}
+function setCh(n){adv=0;S.ch=n;tabCh=n;save();renderTop();renderTable();start()}
+
+// chapter list: status, "Was drankommt" (grammar + words), re-read a finished episode, practise its words
+const VEXTRA={jego:'ihn; sein (von ihm)',ich:'sie (Akk./Gen. Plural); ihr (von ihnen)',go:'ihn (unbetont)',on:'er',ona:'sie (eine Frau)',ono:'es',oni:'sie (Plural, mit Männern)',one:'sie (Plural, ohne Männer)',
+ 'nie ma':'es gibt kein … / ist nicht da','dobry wieczór':'guten Abend','do widzenia':'auf Wiedersehen','po niemiecku':'auf Deutsch'};
+function voItems(vo){const out=[];let d=0,t='';for(const ch of vo){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){if(t.trim())out.push(t.trim());t=''}else t+=ch}if(t.trim())out.push(t.trim());return out}
+const voBase=it=>{let x=it,y;while((y=x.replace(/\([^()]*\)/g,''))!==x)x=y;return x.replace(/\s+/g,' ').trim()};
+// German gloss of a vocabulary item: the item itself, a "x = y" / "(x: y)" note inside its first word's gloss, or the base form's gloss (marked → base)
+function voGloss(it){const base=voBase(it),w=it.split(/[\s(/]/)[0].trim(),B=norm(base),parts=base.split(' ');if(VEXTRA[base])return VEXTRA[base];
+ const pick=g=>{for(const seg of g.split(/;\s*/)){const m=seg.match(/^(.+?) = (.+)$/);if(m&&norm(m[1])===B)return m[2]}
+  const m2=[...g.matchAll(/\(([^():]+): ([^()]+)\)|(?:^|;\s*)([^;:()]+): ([^;]+)/g)].find(m=>norm(m[1]||m[3])===B);return m2?(m2[2]||m2[4]).trim():null};
+ const k=glKey(base);if(k)return GL[k];
+ const k1=glKey(w);if(k1){const p=pick(GL[k1]);if(p)return p;return parts.length===1||base.includes('/')||(parts.length===2&&parts[1].length<=3)?GL[k1]:''}
+ if(LX)for(const i of lemIdx(w.toLowerCase())){const k2=glKey(LX.L[i][0]);if(k2){const p=pick(GL[k2]);return p||`${GL[k2]} (→ ${k2})`}}return ''}
+// what the trainer asks: the gloss without notes that name Polish words
+function askDe(de,pl){const pw=toks(pl);let x=de.split(/;\s*/).filter(seg=>!/ = |: /.test(seg)).join('; ');
+ x=x.replace(/\s*\(([^()]*)\)/g,(m,inner)=>/:/.test(inner)||toks(inner).some(t=>pw.includes(t))?'':m).trim();return x}
+function renderChapters(){$('#chs').innerHTML=C.map(c=>{const d=c.s.filter((_,i)=>S.done[c.n+'.'+i]).length;
+  const st=c.story&&c.n<S.ch&&!d?'neue Episode':d===c.s.length?'geschafft':d+'/'+c.s.length;
+  return `<div class="toc"><button class="ch" data-n="${c.n}" aria-current="${c.n===S.ch}"><small>${st}</small><span class="n">${String(c.n).padStart(2,'0')}</span><strong>${esc(c.story?c.story.t:c.ti)}</strong><small><span lang="pl">${esc(c.ti)}</span> · ${esc(c.sub)}</small></button><details data-n="${c.n}"><summary>Was drankommt</summary><div class="body"></div></details></div>`}).join('');
+ document.querySelectorAll('#chs .ch').forEach(b=>b.onclick=()=>{setCh(+b.dataset.n);showView('story')});
+ document.querySelectorAll('#chs details').forEach(dt=>dt.addEventListener('toggle',()=>{if(!dt.open||dt.dataset.f)return;dt.dataset.f=1;const c=C[+dt.dataset.n-1],words=voItems(c.vo).map(v=>[v,voGloss(v)]);
+  dt.querySelector('.body').innerHTML=`${c.story?`<p class="ep">${esc(c.story.i)}</p>`:''}<div class="cols"><div><h4>Grammatik</h4><ol>${c.tb.map(([id,label,forms])=>`<li><span class="id">${id}</span>${esc(label)} · <span lang="pl">${esc(forms)}</span></li>`).join('')}</ol></div>
+<div><h4>Wörter (${words.length})</h4><ul class="vo">${words.map(([v,g])=>`<li><span lang="pl">${esc(v)}</span><span>${esc(g)}</span></li>`).join('')}</ul></div></div>
+${(CN[c.n]||[]).length?`<div class="cn"><b>Achtung, Deutsch:</b> ${CN[c.n].map(esc).join(' ')}</div>`:''}
+<div class="row" style="margin-top:10px"><button class="b ghost" data-vt="${c.n}">Wörter üben</button>${c.story&&S.read[c.n]?`<button class="b ghost" data-rd="${c.n}">Episode lesen</button>`:''}</div>`;
+  const vb=dt.querySelector('[data-vt]');vb.onclick=()=>{vt.scope={k:'ch',n:c.n};vt.q=null;showView('words')};
+  const rb=dt.querySelector('[data-rd]');if(rb)rb.onclick=()=>{++tok;renderReading(c,null,null,true);showView('story')}}))}
+
 function renderBook(){const q=[...S.queue].sort((a,b)=>a.due-b.due);renderRev();
- $('#book').innerHTML=q.length?`<details open><summary>${q.length} offene ${q.length===1?'Form':'Formen'}</summary><div class="bd"><ul class="book">${q.map(x=>{const n=x.due-S.count;return `<li>${x.wrong?`<del>${esc(x.wrong)}</del> →`:''}<span class="f" lang="pl">${esc(x.form)}</span>${x.row?`<span>${esc(x.row)} ${esc(ROWS[x.row].label)}</span>`:''}<small>${n<=0?'jetzt fällig':'in '+n+(n===1?' Satz':' Sätzen')}${x.tries?' · '+x.tries+'× wiederholt':''}</small></li>`}).join('')}</ul></div></details>`
- :`<p class="msg" style="margin-top:0">Noch leer. Jeder Fehler landet hier und kommt in einem neuen Satz zurück, bis du ihn ohne Hilfe richtig schreibst.</p>`}
+ $('#book').innerHTML=`<p class="count">${q.length}</p><p class="lead">${q.length?(q.length===1?'offene Form – sie kommt':'offene Formen – sie kommen')+' zwischen den Sätzen der Geschichte zurück, in neuen Sätzen, bis du sie ohne Hilfe richtig schreibst.':'Nichts offen. Jeder Fehler landet hier und kommt in einem neuen Satz zurück, bis du ihn ohne Hilfe richtig schreibst.'}</p>
+${q.length?`<ul class="book">${q.map(x=>{const n=x.due-S.count;return `<li>${x.wrong?`<del>${esc(x.wrong)}</del> →`:''}<span class="f" lang="pl">${esc(x.form)}</span>${x.row?`<span class="r">${esc(x.row)} ${esc(ROWS[x.row].label)}</span>`:''}<small>${n<=0?'jetzt fällig':'in '+n+(n===1?' Satz':' Sätzen')}${x.tries?' · '+x.tries+'× wiederholt':''}</small></li>`}).join('')}</ul>`:''}`}
 function lvl(id){const m=(S.mem||{})[id];if(!m)return '–';const n=m.d-today();return 'Stufe '+m.l+' · '+(n<=0?'fällig':n===1?'morgen':'in '+n+' Tagen')}
 function renderRev(){const m=S.mem||{},ids=Object.keys(m).filter(id=>ROWS[id]),t=today(),due=dueRows();
  if(!ids.length){$('#rev').innerHTML='<p class="msg" style="margin-top:0">Jede Regel, die du übst, bekommt einen Termin: nach 1, 3, 7, 16, 35 … Tagen kommt sie in gemischten Sätzen zurück. Ein Fehler setzt sie auf morgen zurück.</p>';return}
  const soon=ids.filter(id=>m[id].d>t).sort((a,b)=>m[a].d-m[b].d).slice(0,6);
- $('#rev').innerHTML=`<details><summary>${due.length?due.length+' Regeln heute fällig':'Heute nichts fällig'} · ${ids.length} im Gedächtnis</summary><div class="bd"><ul class="book">${[...due,...soon].map(id=>`<li><span class="f">${esc(id)}</span><span>${esc(ROWS[id].label)}</span><small>${lvl(id)}</small></li>`).join('')}</ul><p class="msg">Jeder dritte Satz ist eine gemischte Wiederholung, solange Regeln fällig sind. Richtig an einem Fälligkeitstag: Intervall wächst (1 → 3 → 7 → 16 → 35 Tage). Falsch: zurück auf morgen.</p></div></details>`}
+ $('#rev').innerHTML=`<p class="lead" style="margin:0 0 6px">${due.length?due.length+' Regeln heute fällig':'Heute nichts fällig'} · ${ids.length} im Gedächtnis</p><ul class="book">${[...due,...soon].map(id=>`<li><span class="f">${esc(id)}</span><span>${esc(ROWS[id].label)}</span><small>${lvl(id)}</small></li>`).join('')}</ul><p class="msg">Richtig an einem Fälligkeitstag: das Intervall wächst (1 → 3 → 7 → 16 → 35 Tage). Falsch: zurück auf morgen.</p>`}
+
+// Podróż: the trip as a pencil map, a postmark for the last finished episode
+const TRIP={Berlin:[40,84],'Gdańsk':[200,30],'Kraków':[252,168]};
+const placeOf=n=>n<=14?'Kraków':n<=16?'Gdańsk':n<=21?'Kraków':'Berlin';
+function renderTrip(){const el=$('#trip');if(!el)return;const n=S.ch,P=TRIP,legs=[['Berlin','Kraków',1,'M40 84 C 110 96, 180 140, 252 168'],['Kraków','Gdańsk',15,'M252 168 C 266 120, 244 70, 200 30'],['Gdańsk','Kraków',17,'M200 30 C 196 84, 214 132, 252 168'],['Kraków','Berlin',22,'M252 168 C 170 186, 86 140, 40 84']];
+ const fin=C.filter(c=>c.story&&storyDone(c)).map(c=>c.n),last=fin.length?Math.max(...fin):0,here=placeOf(n),[hx,hy]=P[here];
+ el.innerHTML=`<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet"><path d="M120 40 C 150 22, 230 14, 270 30 C 320 50, 336 100, 326 140 C 316 180, 280 196, 230 192 C 180 190, 120 184, 98 150 C 82 120, 92 60, 120 40 Z" fill="none" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="2 3"/>
+${legs.map(([,,from,d])=>`<path d="${d}" fill="none" stroke="${n>=from?'var(--red)':'var(--line)'}" stroke-width="${n>=from?2.4:1.6}" stroke-dasharray="7 5" stroke-linecap="round"/>`).join('')}
+${Object.entries(P).map(([k,[x,y]])=>`<circle cx="${x}" cy="${y}" r="5" fill="${k===here?'var(--red)':'var(--bg)'}" stroke="${k===here?'var(--red)':'var(--ink)'}" stroke-width="1.6"/><text x="${x+(k==='Berlin'?-4:k==='Gdańsk'?12:-12)}" y="${y+(k==='Kraków'?26:k==='Berlin'?-12:6)}" text-anchor="${k==='Gdańsk'?'start':k==='Kraków'?'end':'middle'}" style="font:${k===here?700:600} ${k===here?23:20}px Caveat,cursive;fill:${k===here?'var(--red)':'var(--mute)'}">${k}</text>`).join('')}
+<circle cx="${hx}" cy="${hy}" r="13" fill="none" stroke="var(--red)" stroke-width="1.6"/></svg>
+<span class="day">KAPITEL ${n} VON ${C.length}</span>${last?`<span class="stamp">${placeOf(last).toUpperCase()}<b>${last}</b>GESCHAFFT</span>`:''}`}
+
+function renderOpts(){const d=ROOT.dataset.design==='c'?'c':'b',t=ROOT.dataset.theme||'';
+ document.querySelectorAll('#dsg button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.d===d));b.onclick=()=>{if(b.dataset.d==='c'){ROOT.dataset.design='c';renderTrip()}else delete ROOT.dataset.design;try{localStorage.setItem('pisz-design',b.dataset.d)}catch(e){}renderOpts()}});
+ document.querySelectorAll('#thm button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.t===t));b.onclick=()=>{if(b.dataset.t)ROOT.dataset.theme=b.dataset.t;else delete ROOT.dataset.theme;try{if(b.dataset.t)localStorage.setItem('pisz-theme',b.dataset.t);else localStorage.removeItem('pisz-theme')}catch(e){}renderOpts()}})}
+
+/* ---------- vocabulary trainer: German word → Polish base form, five boxes ---------- */
+const VT_INT=[1,3,7,16,35],VT_N=10;
+let VOC=null;const vt={scope:null,q:null,i:0,right:0,res:null};
+function vocList(){if(VOC&&VOC.lx===!!LX)return VOC.list;const list=[];
+ C.forEach(c=>voItems(c.vo).forEach(it=>{const pl=voBase(it),g=voGloss(it),de=g.includes('→')?'':askDe(g,pl),note=(it.match(/\(([^()]*(?:\([^()]*\)[^()]*)*)\)/)||[])[1]||'';
+  if(!pl||!de||/\(Name\)/.test(de)||norm(de).includes(norm(pl))||list.some(x=>x.pl===pl))return;list.push({pl,de,ch:c.n,note})}));
+ VOC={lx:!!LX,list};return list}
+const finished=()=>C.filter(c=>c.n<S.ch||storyDone(c)).map(c=>c.n);
+function vtScope(){if(!vt.scope)vt.scope={k:'ch',n:S.ch};return vt.scope}
+function vtCards(){const sc=vtScope(),chs=sc.k==='all'?finished():[sc.n];return vocList().filter(x=>chs.includes(x.ch))}
+function vtFill(force){const cards=vtCards(),m=S.vt||{},t=today();
+ const due=cards.filter(x=>m[x.pl]&&m[x.pl].d<=t).sort((a,b)=>m[a.pl].b-m[b.pl].b),fresh=cards.filter(x=>!m[x.pl]);
+ let q=[...due,...fresh];if(!q.length&&force)q=[...cards].sort((a,b)=>(m[a.pl]||{b:0}).b-(m[b.pl]||{b:0}).b||Math.random()-.5);
+ vt.q=q.slice(0,VT_N).map(x=>x.pl);vt.i=0;vt.right=0;vt.res=null}
+function vtJudge(card,a){const A=norm(a);if(!A)return 'no';const same=vocList().filter(x=>x.de===card.de).map(x=>x.pl);
+ const vars=pl=>[pl,pl.replace(/\s*\/\s*/g,' '),...pl.split('/').map(x=>x.trim())];
+ if(same.some(pl=>vars(pl).some(v=>norm(v)===A)))return 'ok';
+ if(same.some(pl=>vars(pl).some(v=>norm(strip(v))===norm(strip(a)))))return 'dia';
+ if(LX){const li=new Set(toks(card.pl.split('/')[0]).flatMap(w=>lemIdx(w)));if(li.size&&toks(a).some(w=>lemIdx(w).some(i=>li.has(i))))return 'form'}
+ return 'no'}
+function vtBoxes(){const m=S.vt||{},cards=vtCards(),n=[0,0,0,0,0,0];cards.forEach(x=>{n[m[x.pl]?m[x.pl].b:0]++});return n}
+function renderWords(){const sc=vtScope(),fin=finished(),el=$('#words');if(!vt.q)vtFill(false);
+ const n=vtBoxes(),opts=C.filter(c=>c.n<=Math.max(S.ch,...fin,1)).map(c=>`<option value="${c.n}"${c.n===sc.n?' selected':''}>Kapitel ${c.n}</option>`).join('');
+ let body='';
+ if(sc.k==='all'&&!fin.length)body=`<p class="lead">Noch kein Kapitel fertig. Sobald du eine Episode geschafft hast, kannst du hier alle Wörter der fertigen Kapitel gemischt üben.</p>`;
+ else if(vt.i>=vt.q.length)body=vt.q.length?`<p class="count">${vt.right} / ${vt.q.length}</p><p class="lead">gewusst. Falsche Wörter kommen schon morgen wieder, gewusste immer später: nach 1, 3, 7, 16 und 35 Tagen.</p><div class="row"><button class="b pri" id="vtmore">Noch ${VT_N} Wörter</button><button class="b ghost" id="vthome">Zur Geschichte</button></div>`
+  :`<p class="lead">Für heute ist hier nichts fällig – alle Wörter dieses Bereichs sind eingeplant.</p><div class="row"><button class="b pri" id="vtmore">Trotzdem üben</button></div>`;
+ else{const card=vocList().find(x=>x.pl===vt.q[vt.i]),r=vt.res,st=(S.vt||{})[card.pl],b=st?st.b:0;
+  body=`<div class="vcard pop"><div class="l"><span class="meta">Wort ${vt.i+1} von ${vt.q.length} · Kapitel ${card.ch}</span><p class="vword" lang="de">${esc(card.de)}</p></div><div class="sep" aria-hidden="true"></div><div class="r"><div class="post" aria-hidden="true"><span>PL</span></div>
+${r?`<div class="vres"><span lang="pl">${esc(r.a||'—')}</span><b class="${r.v==='ok'?'ok':'no'}">${r.v==='ok'?'Dobrze.':r.v==='form'?'Fast.':r.v==='dia'?'Fast.':'Popraw.'}</b></div>${r.v!=='ok'?`<p class="vfix" lang="pl">${esc(card.pl)}</p>`:''}`
+  :`<label class="meta" for="vtin">Auf Polnisch</label><input id="vtin" class="vin" lang="pl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`}</div></div>
+${r?`<p class="ref" style="margin-top:14px">${r.v==='form'?'Das ist eine Form davon – gefragt ist die Grundform. ':r.v==='dia'?'Nur die polnischen Buchstaben fehlen. ':''}${card.note?`<span lang="pl">${esc(card.pl)}</span> (${esc(card.note)})`:''}</p>
+<div class="lvl"><i aria-label="Fach ${b||1} von 5">${[1,2,3,4,5].map(k=>`<span class="${k<b?'d':k===b?'c':''}"></span>`).join('')}</i><span>${r.v==='ok'?(b>=5?'gelernt':'kommt in '+VT_INT[b-2]+(VT_INT[b-2]===1?' Tag':' Tagen')+' wieder'):r.v==='form'?'kommt gleich nochmal':'kommt morgen wieder'}</span></div>
+<div class="row" style="margin-top:26px">${hasTTS?`<button class="b ghost say" id="vtsay" aria-label="Vorlesen">▶ Anhören</button>`:''}<button class="b pri" id="vtnx">Nächstes Wort</button></div>`
+  :`<div class="dia" aria-label="Polnische Buchstaben">${'ąćęłńóśźż'.split('').map(x=>`<button type="button" data-c="${x}">${x}</button>`).join('')}</div><div class="row"><button class="b pri" id="vtgo">Prüfen</button><button class="b ghost" id="vtno">Weiß ich nicht</button></div>`}`}
+ el.innerHTML=`<div class="seg" role="group" aria-label="Welche Wörter"><button data-k="ch" aria-pressed="${sc.k==='ch'}">Kapitel</button><select id="vtch" aria-label="Kapitel wählen">${opts}</select><button data-k="all" aria-pressed="${sc.k==='all'}">Alle fertigen Kapitel</button></div>
+<p class="boxes"><span><b>${n[0]}</b>neu</span>${[1,2,3,4].map(k=>`<span><b>${n[k]}</b>Fach ${k}</span>`).join('')}<span><b>${n[5]}</b>gelernt</span></p>${body}`;
+ el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{vt.scope={k:b.dataset.k,n:+$('#vtch').value};vt.q=null;renderWords()});
+ $('#vtch').onchange=()=>{vt.scope={k:'ch',n:+$('#vtch').value};vt.q=null;renderWords()};
+ const go=$('#vtgo');if(go){const inp=$('#vtin');go.onclick=()=>vtAnswer(inp.value);$('#vtno').onclick=()=>vtAnswer('');
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vtAnswer(inp.value)}});
+  el.querySelectorAll('.dia button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+b.dataset.c+inp.value.slice(z);inp.selectionStart=inp.selectionEnd=a+1;inp.focus()}});
+  if(window.matchMedia&&matchMedia('(min-width:700px)').matches)inp.focus()}
+ if($('#vtnx')){$('#vtnx').onclick=()=>{vt.i++;vt.res=null;renderWords()};$('#vtnx').focus({preventScroll:true})}
+ if($('#vtsay'))$('#vtsay').onclick=()=>say(vocList().find(x=>x.pl===vt.q[vt.i]).pl.split('/')[0]);
+ if($('#vtmore'))$('#vtmore').onclick=()=>{vtFill(true);renderWords()};if($('#vthome'))$('#vthome').onclick=()=>showView('story')}
+function vtAnswer(a){if(vt.res)return;const card=vocList().find(x=>x.pl===vt.q[vt.i]),v=vtJudge(card,a.trim());unlock();
+ S.vt=S.vt||{};const st=S.vt[card.pl]||{b:0,d:0};
+ if(v==='ok'){st.b=Math.min(5,Math.max(1,st.b)+1);st.d=today()+VT_INT[st.b-2];vt.right++;chime('ok')}
+ else if(v==='form'){vt.q.push(card.pl)}
+ else{st.b=1;st.d=today()+1;if(vt.q.filter(x=>x===card.pl).length<2)vt.q.push(card.pl)}
+ if(v!=='form')S.vt[card.pl]=st;save();vt.res={a:a.trim(),v};renderWords();renderTop();if(v!=='ok'&&hasTTS)say(card.pl.split('/')[0])}
 function renderTable(){$('#tabs').innerHTML=C.map(c=>`<button data-n="${c.n}" aria-pressed="${c.n===tabCh}">${c.n} · ${esc(c.ti)}</button>`).join('');
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tabCh=+b.dataset.n;hlRow=null;renderTable()});
  const c=C[tabCh-1];$('#tblbody').innerHTML=`<table class="stack"><thead><tr><th>Zeile</th><th>Was</th><th>Formen</th><th>Regel</th><th>Stand</th></tr></thead><tbody>${c.tb.map(r=>`<tr id="r${r[0].replace('.','-')}" class="${r[0]===hlRow?'hl':''}"><td class="id">${r[0]}</td><td>${esc(r[1])}</td><td class="fm" lang="pl">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="lv">${lvl(r[0])}</td></tr>`).join('')}</tbody></table>${(CN[c.n]||[]).length?`<div class="cn" style="margin-top:12px"><b>Achtung, Deutsch:</b><ul>${CN[c.n].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
-function openRow(id){const r=ROWS[id];if(!r)return;tabCh=r.ch;hlRow=id;renderTable();$('#tbl').open=true;
+function openRow(id){const r=ROWS[id];if(!r)return;tabCh=r.ch;hlRow=id;renderTable();showView('table');
  const el=document.getElementById('r'+id.replace('.','-'));el&&el.scrollIntoView({block:'center',behavior:'smooth'})}
 function renderMode(){$('#mode').textContent=LOCAL?'Prüfung: lokal im Browser, mit Musterlösung und Formtabellen':sample&&!aiOff?'Korrektur: Claude Haiku 5.5, Effort low'+(lastBy?' · zuletzt geantwortet: '+lastBy:''):'Korrektur: lokal gegen die Musterlösung'}
-$('#tbl').addEventListener('toggle',()=>{if($('#tbl').open&&phase==='write'&&cur&&cur.s&&!help){help=true;const r=$('.row');if(r&&!r.querySelector('.used'))r.insertAdjacentHTML('beforeend','<span class="used">Hilfe benutzt</span>')}});
-const sb=$('#snd'),sl=()=>{sb.textContent=snd?'Ton an':'Ton aus';sb.setAttribute('aria-pressed',String(snd))};sl();
+const sb=$('#snd'),sl=()=>{sb.textContent=snd?'Ton an':'Ton aus';sb.setAttribute('aria-pressed',String(snd))};sl();renderOpts();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('pisz-sound',snd?'on':'off')}catch(e){}sl();if(snd){unlock();chime('ok')}};
 let armed=0;$('#reset').onclick=()=>{const b=$('#reset');if(Date.now()-armed<4000){S=blank();S.seen={};S.mem={};tabCh=1;save();renderTop();renderBook();renderTable();start();b.textContent='Fortschritt zurücksetzen';armed=0;return}
  armed=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armed>=3900)b.textContent='Fortschritt zurücksetzen'},4000)};
 
 /* ---------- local build: privacy notice, backup, delete ---------- */
-const LKEYS=[KEY,'pisz-sound','pisz-hdr'];
+const LKEYS=[KEY,'pisz-sound','pisz-hdr','pisz-design','pisz-theme','pisz-intro'];
 function renderPriv(){const p=$('#priv');if(!LOCAL){p.hidden=true;return}p.hidden=false;
- p.innerHTML=`<h2 id="privh">Deine Daten bleiben auf diesem Gerät</h2>
+ p.innerHTML=`<h3 id="privh">Deine Daten bleiben auf diesem Gerät</h3>
 <p style="margin:0">Diese Seite hat keinen Server, kein Konto, keine Cookies, kein Tracking und keine KI.</p>
 <ul>
 <li><b>Fortschritt</b> (Kapitel, Fehlerheft, Wiederholungsplan) liegt nur im Speicher dieses Browsers (localStorage). Niemand außer dir kann ihn sehen.</li>
@@ -809,17 +995,20 @@ function renderPriv(){const p=$('#priv');if(!LOCAL){p.hidden=true;return}p.hidde
  $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j=null;
   try{const txt=f.text?await f.text():await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(f)});j=JSON.parse(txt)}catch(x){}
   if(!j||j.v!==1||typeof j.ch!=='number'||!Array.isArray(j.queue)){pm('Das ist keine Fortschrittsdatei dieser Seite.');return}
-  S=Object.assign(blank(),{sv:0},j);fixSeen();fixMem();fixQueue();fixStory();tabCh=S.ch;save();renderTop();renderBook();renderTable();renderRev();start();pm(`Geladen: Kapitel ${S.ch}, ${S.count} Sätze, ${S.queue.length} offene Fehler.`)};
+  S=Object.assign(blank(),{sv:0},j);fixSeen();fixMem();fixQueue();fixStory();fixVs();tabCh=S.ch;save();renderTop();renderBook();renderTable();renderRev();start();pm(`Geladen: Kapitel ${S.ch}, ${S.count} Sätze, ${S.queue.length} offene Fehler.`)};
  let armedW=0;$('#wipe').onclick=()=>{const b=$('#wipe');if(Date.now()-armedW<4000){LKEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
    S=blank();S.seen={};S.mem={};tabCh=1;try{localStorage.removeItem(KEY)}catch(e){}renderTop();renderBook();renderTable();renderRev();start();try{localStorage.removeItem(KEY)}catch(e){}
    b.textContent='Alle Daten löschen';armedW=0;pm('Alles gelöscht. Auf diesem Gerät ist nichts mehr gespeichert.');return}
   armedW=Date.now();b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(Date.now()-armedW>=3900)b.textContent='Alle Daten löschen'},4000)}}
-if(LOCAL){$('#reset').hidden=true;$('#more p').insertAdjacentHTML('afterend','<p><b>Alles bleibt lokal:</b> keine KI, kein Konto, kein Server – dein Fortschritt liegt nur in diesem Browser. <a href="#priv">Mehr dazu</a></p>')}
+if(LOCAL){$('#reset').closest('.set').hidden=true;$('#introlocal').hidden=false}
 renderPriv();
-{const hb=$('#hdr'),mo=$('#more');let open=false;try{open=localStorage.getItem('pisz-hdr')==='open'}catch(e){}
- const setH=v=>{open=v;hb.setAttribute('aria-expanded',String(v));hb.closest('header').classList.toggle('open',v);mo.hidden=!v;mo.style.display=v?'block':'none';try{localStorage.setItem('pisz-hdr',v?'open':'closed')}catch(e){}};
- setH(open);hb.onclick=()=>setH(!open)}
-renderTop();renderBook();renderTable();renderMode();renderModes();start();
+$('#where').onclick=()=>showView(view==='chapters'?'story':'chapters');
+$('#menu').onclick=()=>showView(view==='more'?'story':'more');
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+$('#tblopen').onclick=()=>showView('table');$('#introopen').onclick=()=>showView('intro');
+$('#introgo').onclick=()=>{try{localStorage.setItem('pisz-intro','1')}catch(e){}showView('story')};
+renderTop();renderBook();renderTable();renderMode();start();
+{let seen=false;try{seen=!!localStorage.getItem('pisz-intro')}catch(e){}if(!seen&&!S.count)showView('intro')}
 
 /* ---------- capabilities ---------- */
 (async()=>{if(LOCAL||!window.claude||!claude.use)return;try{
@@ -828,7 +1017,7 @@ renderTop();renderBook();renderTable();renderMode();renderModes();start();
  if(d&&u){const id=await u.id();if(!id)return;db=d;uid=id;
   const tm=setTimeout(()=>msg('Gespeicherter Fortschritt ist noch nicht erreichbar – vorerst lokal gespeichert.'),10000);
   const ref=db.doc('data/users/'+uid+'/progress');
-  const adopt=r=>{S=Object.assign(blank(),{sv:0},JSON.parse(JSON.stringify(r)));fixSeen();fixMem();fixQueue();fixStory();tabCh=S.ch;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderTop();renderBook();renderTable()};
+  const adopt=r=>{S=Object.assign(blank(),{sv:0},JSON.parse(JSON.stringify(r)));fixSeen();fixMem();fixQueue();fixStory();fixVs();tabCh=S.ch;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderTop();renderBook();renderTable()};
   let first=true;
   ref.onSnapshot(sn=>{if(sn.metadata.fromCache&&first)return;clearTimeout(tm);const r=sn.exists?sn.data():null;
    if(first){first=false;if(r&&r.v&&(r.ts||0)>(S.ts||0)){adopt(r);const t=$('#ans');if(!busy&&phase!=='fix'&&(!t||!t.value.trim()))start()}

@@ -149,27 +149,3 @@ test('free writing: correction, errors into the notebook, task done', async () =
   a.close();
 });
 
-test('listening mode: speaks Polish, checks locally, tolerates missing diacritics', async () => {
-  const a = await boot({state: state({ch: 3, done: doneUpTo(2, 11), count: 22, correct: 18})});
-  a.$$('.modes button')[1].click(); await wait();
-  assert.match(a.text('.lab'), /^Hören/);
-  const said = () => a.spoken.at(-1);
-  assert.equal(said().rate, 0.9);
-  a.$('#pl2').click();
-  assert.equal(said().rate, 0.65, 'slow replay');
-  const before = a.prompts.length;
-  await a.answer(said().text);
-  assert.match(a.text('.verdict'), /Dobrze/);
-  await a.next();
-  const t = said().text.replace(/ł/g, 'l').replace(/ę/g, 'e').replace(/ą/g, 'a').replace(/[żź]/g, 'z').replace(/ś/g, 's').replace(/ó/g, 'o').replace(/ć/g, 'c').replace(/ń/g, 'n');
-  await a.answer(t);
-  assert.match(a.text('.verdict'), /Dobrze/);
-  await a.next();
-  await a.answer('coś zupełnie innego');
-  assert.match(a.text('.verdict'), /Popraw/);
-  assert.equal(a.prompts.length, before, 'listening never calls Claude');
-  assert.deepEqual(a.st().lst, {n: 3, ok: 2});
-  a.$$('.modes button')[0].click(); await wait();
-  assert.equal(a.st().mode, 'write');
-  a.close();
-});

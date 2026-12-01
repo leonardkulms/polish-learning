@@ -13,27 +13,13 @@ test('fresh user: chapter 1 starts with the story, no reading text first', async
   a.close();
 });
 
-test('header bar collapses and expands, state survives reload', async () => {
-  const a = await boot({sample: null});
-  assert.equal(a.$('#hdr').getAttribute('aria-expanded'), 'false');
-  assert.equal(a.$('#more').hidden, true);
-  a.$('#hdr').click();
-  assert.equal(a.$('#hdr').getAttribute('aria-expanded'), 'true');
-  assert.equal(a.$('#more').hidden, false);
-  assert.equal(a.w.localStorage.getItem('pisz-hdr'), 'open');
-  a.$('#hdr').click();
-  assert.equal(a.w.localStorage.getItem('pisz-hdr'), 'closed');
-  a.close();
-});
-
 for (const n of [7, 15, 23]) {
   test(`daily counter shows the real count (${n} done, goal 15)`, async () => {
     const a = await boot({sample: null, state: state({count: 100, correct: 60, read: {1: 1}, today: n})});
-    const chip = a.$('#mini span');
-    assert.equal(chip.querySelector('b').textContent, n + '/15');
-    assert.equal(chip.classList.contains('done'), n >= 15);
-    assert.equal(a.text('#stats span').includes('Ziel erreicht'), n >= 15);
-    assert.equal(a.$('#prog').style.getPropertyValue('--p'), Math.min(100, Math.round(n / 15 * 100)) + '%');
+    assert.equal(a.$('#mini b').textContent, String(n));
+    assert.match(a.text('#mini'), /\/ 15 heute/);
+    assert.equal(a.$('#mini').classList.contains('done'), n >= 15);
+    assert.equal(a.text('#stats').includes('Ziel erreicht'), n >= 15);
     a.close();
   });
 }

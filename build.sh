@@ -8,4 +8,3 @@ node tools/dump.js > build/all.json
 python3 tools/lex.py "${1:-data/Sentence_pairs_in_Polish-German.tsv}"
 python3 tools/tables.py
 python3 tools/tat.py
-node tools/overview.js   # kapitel.html (uses lex.json for glosses)

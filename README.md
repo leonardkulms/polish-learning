@@ -18,7 +18,7 @@ A translation drill for learning Polish from German:
 - **Error notebook**: short-term repeats of each missed form.
 - **Inflection tables**: a "Formen" button after a mistake shows the word's full table (SGJP/Morfeusz data).
 - **Real sentences from Tatoeba**: 2,439 Polish–German pairs filtered to the course level by vocabulary and grammar.
-- **Listening mode ("Hören")**: dictation – hear a known Polish sentence (browser voice, normal or slow) and type it; checked locally, no Claude calls.
+- **Vocabulary trainer ("Wörter")**: the German word, you type the Polish base form. One chapter or all finished chapters mixed, ten words per round, five boxes (again after 1, 3, 7, 16, 35 days). A form of the right word ("zła" for "zły") counts as "Fast" and comes again in the same round; missing Polish letters count as a mistake.
 - **Extras**: a "Lesetext" button on every exercise, a "Neu" hint the first time a rule appears, "Warum?" explanations, example sentences for missed words, read-aloud, a daily goal of 15 sentences.
 
 ## Story chapters
@@ -44,13 +44,21 @@ sentences in episode order, each with an optional speaker (`[de, pl, alts, focus
 `test/story.test.js` checks grammar coverage, that every word is known by its chapter, the rhythm, the end-of-episode
 reading, spoiler guards, the migration and the prompt.
 
-## Chapter overview
+## Design
 
-`kapitel.html` lists every chapter with its grammar rows (forms and rule), the "Achtung, Deutsch" notes, three example sentences and its vocabulary with German glosses (grammar left, vocabulary right; stacked on phones). It is generated from the course data by `tools/overview.js` (part of `build.sh`); `test/data.test.js` fails if it is stale. It marks the learner's current and finished chapters from the progress saved in the same browser.
+One screen for each thing, a tab bar at the bottom (**Geschichte · Wörter · Heft**), the chapter list behind the chapter name in the header and settings behind the menu button. The header shows the episode as one segment per sentence and today's count.
 
-## About page
+- **Heft** combines the error notebook (open forms) and the review schedule of the grammar rows.
+- **Kapitel**: every chapter with its status, "Was drankommt" (grammar rows, words with German glosses, "Achtung, Deutsch" notes), "Wörter üben" and, once read, "Episode lesen".
+- **Einstellungen**: statistics, design, light/dark, sound, the grammar table, the intro, the privacy notes and backup (static site).
+- A short intro ("So lernst du hier") the first time.
 
-`about.html` explains the learning approach in three steps and what the app does not cover yet (speaking, grammar beyond early A2, limits of the checking, unreviewed content). It is linked from the header and the footer and shows the notes for the version it runs in (static or Claude).
+Two designs share the same markup; only CSS differs:
+
+- **Cisza** (default): quiet grid paper, one sentence per screen in very large type (Bricolage Grotesque, JetBrains Mono), only ink and red.
+- **Podróż**: a travel diary – the trip Berlin → Kraków → Gdańsk → Berlin drawn in pencil above the exercise with a postmark for the last finished episode, the exercise as a train ticket, the words as postcards (DM Sans, DM Mono, Caveat).
+
+Switch in the settings or with `?design=c` / `?design=b`; the choice is stored in the browser (`pisz-design`). `about.html` and `kapitel.html` only forward to the app now.
 
 ## Two versions
 
@@ -136,8 +144,9 @@ mocked speech synthesis and a seeded `Math.random`, so runs are deterministic an
 |---|---|
 | `test/harness.js` | Shared setup: `boot({state, sample})`, preset progress, mock replies, `solutionFor(de)` |
 | `test/data.test.js` | Course content and data files: focus forms occur in their sentence, no row from a later chapter, every chapter has reading/questions/writing task/notes, every reading word has a gloss, `lex.json` and `tat.json` are consistent |
-| `test/ui.test.js` | Header bar, daily counter, translation toggle, word glosses, comprehension questions, chapter 21 |
-| `test/learning.test.js` | Grading → notebook → spaced repetition, the "War richtig" appeal, notebook entries clearing, bogus corrections filtered, daily rhythm and person balance, prefetch (no waiting on "Weiter"), free writing, listening mode |
+| `test/shell.test.js` | Views and tab bar, chapter list (glosses for every word), notebook view, design and theme switch, intro, vocabulary trainer (right / form / letters / wrong, boxes, all finished chapters) |
+| `test/ui.test.js` | Daily counter, translation toggle, word glosses, comprehension questions, chapter 21 |
+| `test/learning.test.js` | Grading → notebook → spaced repetition, the "War richtig" appeal, notebook entries clearing, bogus corrections filtered, daily rhythm and person balance, prefetch (no waiting on "Weiter"), free writing |
 | `test/local.test.js` | Static build: never calls Claude, privacy section, local feedback texts, Verb-Training from real sentences, backup/restore/delete, site build has no third-party URLs |
 | `test/ai.test.js` | AI-check evaluation: cases are course sentences the local checker rejects, response parsing, scoring with fake models (no network) |
 | `test/story.test.js` | Story chapters: every grammar row in focus, every word known by its chapter, story rhythm, end-of-episode reading, no spoilers, migration, story cast in prompts |
@@ -164,6 +173,6 @@ It prints a table (accuracy, mistakes let through, correct answers rejected, cor
 
 - **Tatoeba** sentences (`tat.json`): © Tatoeba contributors, [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Each sentence keeps its Tatoeba ID and is linked in the app.
 - **Inflection data** (`lex.json`): generated with [Morfeusz 2](http://morfeusz.sgjp.pl/) using the [SGJP](http://sgjp.pl/) dictionary (Institute of Computer Science, Polish Academy of Sciences), 2-clause BSD license.
-- **Fonts** in the static site: [Caveat](https://github.com/googlefonts/caveat) and [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) via [Fontsource](https://fontsource.org), SIL Open Font License 1.1 (license files are copied into `_site/fonts/`).
+- **Fonts** in the static site: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [DM Sans](https://github.com/googlefonts/dm-fonts), [DM Mono](https://github.com/googlefonts/dm-mono) and [Caveat](https://github.com/googlefonts/caveat) via [Fontsource](https://fontsource.org), SIL Open Font License 1.1 (license files are copied into `_site/fonts/`).
 
 The course content (sentences, grammar tables, reading texts) was written with Claude and has not yet been reviewed by a native speaker.

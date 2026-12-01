@@ -37,8 +37,9 @@ test('privacy notice is shown in the local build only', async () => {
   assert.equal(a.$('#priv').hidden, false);
   assert.match(a.text('#priv'), /Deine Daten bleiben auf diesem Gerät/);
   assert.match(a.text('#priv'), /keinen Server, kein Konto, keine Cookies, kein Tracking und keine KI/);
-  assert.match(a.text('#more'), /Alles bleibt lokal/);
-  assert.equal(a.$('#reset').hidden, true, 'replaced by "Alle Daten löschen"');
+  assert.match(a.text('#introlocal'), /Alles bleibt lokal/);
+  assert.equal(a.$('#introlocal').hidden, false);
+  assert.equal(a.$('#reset').closest('.set').hidden, true, 'replaced by "Alle Daten löschen"');
   a.close();
   const b = await boot({sample: null});
   assert.equal(b.$('#priv').hidden, true, 'not in the Claude artifact');
@@ -147,46 +148,9 @@ test('site build: local flag, self-hosted fonts, no third-party URLs', () => {
   const css = fs.readFileSync(path.join(out, 'fonts/fonts.css'), 'utf8');
   for (const f of css.matchAll(/url\(\.\/([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(out, 'fonts', f[1])), f[1]);
   for (const f of ['lex.json', 'tat.json', '.nojekyll', 'about.html', 'kapitel.html']) assert.ok(fs.existsSync(path.join(out, f)), f);
-  const about = fs.readFileSync(path.join(out, 'about.html'), 'utf8');
-  assert.match(about, /window\.PISZ_LOCAL=true/);
-  assert.ok(!/fonts\.g(oogleapis|static)\.com/.test(about), 'about.html has no Google Fonts');
+  for (const f of ['about.html', 'kapitel.html']) assert.match(fs.readFileSync(path.join(out, f), 'utf8'), /http-equiv="refresh" content="0; url=\.\/"/, f + ' forwards to the app');
+  for (const fam of ['Bricolage Grotesque', 'JetBrains Mono', 'DM Sans', 'DM Mono', 'Caveat']) assert.match(css, new RegExp(`font-family: '${fam}'`), fam);
   fs.rmSync(out, {recursive: true, force: true});
-});
-
-test('about page: linked from the app, shows the notes for the right version', async () => {
-  const a = await boot({local: true, sample: null});
-  assert.ok(a.$('#more a[href="about.html"]'), 'header link');
-  assert.ok(a.$('.foot a[href="about.html"]'), 'footer link');
-  assert.ok(a.$('#more a[href="kapitel.html"]') && a.$('.foot a[href="kapitel.html"]'), 'chapter overview links');
-  a.close();
-  const {JSDOM} = require('jsdom');
-  const html = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
-  for (const local of [true, false]) {
-    const d = new JSDOM(html, {runScripts: 'dangerously', beforeParse(w) { if (local) w.PISZ_LOCAL = true; }});
-    const vis = sel => [...d.window.document.querySelectorAll(sel)].filter(e => !e.hidden).length;
-    assert.ok(vis('[data-local]') > 0 === local, 'no-AI notes ' + (local ? 'shown' : 'hidden'));
-    assert.ok(vis('[data-ai]') > 0 === !local, 'AI notes ' + (local ? 'hidden' : 'shown'));
-    assert.match(d.window.document.body.textContent, /So lernst du hier[\s\S]*Was die App \(noch\) nicht kann/);
-    d.window.close();
-  }
-});
-
-test('chapter overview: chapters collapse, the current one is open', async () => {
-  const {JSDOM} = require('jsdom');
-  const html = fs.readFileSync(path.join(ROOT, 'kapitel.html'), 'utf8');
-  const d = new JSDOM(html, {runScripts: 'dangerously', url: 'https://x.test/kapitel.html', beforeParse(w) {
-    w.HTMLElement.prototype.scrollIntoView = () => {};
-    w.localStorage.setItem(KEY, JSON.stringify(state({ch: 3, done: doneUpTo(2)})));
-  }});
-  const $ = s => d.window.document.querySelector(s), open = () => [...d.window.document.querySelectorAll('details.ch')].filter(x => x.open).map(x => x.id);
-  assert.equal(d.window.document.querySelectorAll('details.ch').length, 22);
-  assert.deepEqual(open(), ['k3']);
-  assert.match($('#k3 [data-st]').textContent, /du bist hier/);
-  assert.match($('#k1 [data-st]').textContent, /geschafft/);
-  $('#all').click();
-  assert.equal(open().length, 22);
-  assert.equal($('#all').textContent, 'Alle zuklappen');
-  d.window.close();
 });
 
 test('tu/tutaj, dziś/dzisiaj, czasem/czasami are interchangeable in the local check', async () => {
