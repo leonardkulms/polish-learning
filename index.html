@@ -212,9 +212,10 @@ tr.hl td{background:var(--redbg)}
 :root[data-design=c] .fixd{font:700 30px/1.25 Caveat,cursive}
 :root[data-design=c] .fixd::before{content:""}
 :root[data-design=c] .mine{font-size:21px;font-weight:500}
-:root[data-design=c] .neu{border-left:0;padding-left:0;font:600 20px/1.2 Caveat,cursive;color:var(--mute)}
-:root[data-design=c] .neu b{color:var(--mute)}
-:root[data-design=c] .neu::before{content:"✎ "}
+:root[data-design=c] .neu{border-left:0;padding:0 0 0 30px;margin:0 0 10px;font:400 16px/1.45 var(--f-ui);color:var(--ink);position:relative}
+:root[data-design=c] .neu b{font:700 21px/1 Caveat,cursive;color:var(--red);margin-right:2px}
+:root[data-design=c] .neu::before{content:"✎";position:absolute;left:4px;top:0;font-size:17px;color:var(--red)}
+:root[data-design=c] .neu+.neu{margin-top:-2px}
 :root[data-design=c] .b.pri,:root[data-design=c] .b.red{border-radius:12px}
 :root[data-design=c] .errs li{border-top:2px dashed var(--line)}
 :root[data-design=c] .vcard{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:14px;transform:rotate(.6deg);box-shadow:-6px 10px 0 -2px color-mix(in srgb,var(--paper) 70%,var(--ink))}
