@@ -121,3 +121,14 @@ test('no "Neues Wort" hint for a homograph (droga = Weg, not teuer)', async () =
   const tat = require('../tat.json');
   assert.ok(!tat.some(x => /\bdroga\b/.test(x[2]) && !/teuer/.test(x[1])), 'tat.json has no "droga = Weg" sentences');
 });
+
+test('a correct answer shows the rules it applied, like a mistake would', async () => {
+  const done = doneUpTo(1); done['2.0'] = 1; done['2.1'] = 1;
+  const a = await boot({sample: null, local: true, state: state({ch: 2, done, count: 20, vs: {pies: 1, tu: 1, i: 1}})});
+  await a.answer('Tu jest pies. Jest stary i zmęczony.');
+  assert.match(a.text('.verdict'), /Dobrze/);
+  assert.match(a.text('.okl'), /stary\s*2\.1 Adjektiv m: Maskulinum: -y/);
+  assert.match(a.text('.okl'), /zmęczony/);
+  assert.ok(a.$('.okl .tref[data-row="2.1"]'));
+  a.close();
+});

@@ -130,3 +130,14 @@ test('grading prompt: chcieć takes accusative or genitive, and lists grammar no
   assert.match(g.p, /Kapitel 4\. Noch NICHT gelernt – darf nicht vorkommen: Genitiv/);
   a.close();
 });
+
+test('generator is told which words came up too often lately (często …)', async () => {
+  const recent = ['często piję kawę', 'często czytam', 'jemy często obiad', 'mam psa', 'często gramy'];
+  const a = await boot({state: state({ch: 4, done: doneUpTo(3), read: {1: 1, 2: 1, 3: 1}, count: 30, recent}),
+    sample: async p => kind(p) === 'grade' ? reply({ok: false, corrected: 'Co lubisz pić?', errors: [{wrong: 'pijesz', right: 'lubisz pić', rule: 'x', row: '4.9'}]}) : reply({items: []})});
+  await a.answer('Co chętnie pijesz?', 400);
+  const g = a.prompts.find(x => x.kind !== 'grade' && /Noch NICHT gelernt/.test(x.p));
+  assert.ok(g, 'a generation prompt was sent: ' + a.prompts.map(x => x.kind).join());
+  assert.match(g.p, /zu oft vor – verwende sie in diesen Sätzen nicht.*: często/);
+  a.close();
+});

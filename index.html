@@ -89,7 +89,7 @@ textarea::placeholder{color:var(--faint);font-weight:400}
 .fixd ins{text-decoration:none;background:var(--redbg);border-radius:3px;padding:0 3px}
 .errs{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:14px}
 .errs li{border-top:2px solid var(--ink);padding-top:12px}
-.errs .w{font-weight:800;font-size:18px}.errs .w del{color:var(--red);text-decoration-thickness:2px}
+.errs .w{font-weight:800;font-size:18px}.errs.okl li{border-top-color:var(--ok)}.errs.okl .w{color:var(--ok)}.errs .ru b{font-weight:700}.errs .w del{color:var(--red);text-decoration-thickness:2px}
 .errs .ru{display:block;font-size:16px;margin:2px 0 4px}
 .tref{margin-top:6px;min-height:36px;padding:2px 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--chip);font-size:14px;font-family:var(--f-ui)}
 .ref{font-size:16px;color:var(--mute);margin:0 0 6px}.ref b{color:var(--ink);font-weight:600}
@@ -353,6 +353,10 @@ function formv(){if(FORMV||!LX)return FORMV;FORMV={};LX.L.forEach((x,i)=>{const 
  (t.fut||[]).forEach((f,k)=>{if(f)(FORMV[f.toLowerCase()]=FORMV[f.toLowerCase()]||[]).push({i,p:k,tn:'fut'})})});return FORMV}
 function verbHits(pl){const F=formv();if(!F)return [];const out=[];toks(pl).forEach(w=>(F[w]||[]).forEach(h=>out.push(h)));return out}
 const recentSet=()=>new Set(S.recent||[]);
+// words that showed up in 3+ of the last 20 sentences – the generator is told to leave them out for a while
+const AVOID_STOP=new Set('i a w na z ze o do od u po za dla bez nie się to ten ta te jest są był była było być czy co ale że już też jak tak tu tam ja ty on ona ono my wy oni one mnie mi go jej ich mój moja moje twój twoja twoje'.split(' '));
+function overused(){const c=new Map();(S.recent||[]).slice(-20).forEach(x=>new Set(toks(x)).forEach(w=>{if(!AVOID_STOP.has(w))c.set(w,(c.get(w)||0)+1)}));return [...c].filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1]).map(([w])=>w).slice(0,8)}
+const avoidLine=()=>{const o=overused();return o.length?`Diese Wörter kamen zuletzt zu oft vor – verwende sie in diesen Sätzen nicht (außer sie sind die geübte Form): ${o.join(', ')}.`:''};
 function remember(pl){S.recent=[...(S.recent||[]).filter(x=>x!==norm(pl)),norm(pl)].slice(-80)}
 function needP(){const c=S.pers||[0,0,0,0,0,0],tot=c.reduce((a,b)=>a+b,0)+6;return c.map((n,k)=>TARGET[k]*tot-n)}
 function targetPerson(){const nd=needP();const order=[0,1,2,3,4,5].sort((a,b)=>nd[b]-nd[a]+Math.random()*1.5-.75);return order[0]}
@@ -480,6 +484,7 @@ Wenn ein Verb vorkommt, möglichst in der Person „${PLP[targetPerson()]}“. N
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(ch)}
 ${storyLine(ch)}
 ${notYet(ch)}
+${avoidLine()}
 Nur diese Grammatik – nichts darüber hinaus (insbesondere kein Genitiv nach Mengenwörtern wie trochę/dużo, keine Vergangenheit/Zukunft, keine Pluralformen von Nomen, außer die Liste erlaubt es):
 ${rowsTo(ch,false)}
 ${GENFMT}${extra}`,true),ch)}
@@ -491,6 +496,7 @@ Nicht wiederholen: ${C[ch-1].s.map(x=>x[0]).join(' | ')}
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(ch)}
 ${storyLine(ch)}
 ${notYet(ch)}
+${avoidLine()}
 Nur diese Grammatik – nichts darüber hinaus (insbesondere kein Genitiv nach Mengenwörtern wie trochę/dużo, keine Vergangenheit/Zukunft, keine Pluralformen von Nomen, außer die Liste erlaubt es):
 ${rowsTo(ch,false)}
 ${GENFMT}${extra}`,true),ch)}
@@ -603,6 +609,7 @@ ${T.map((t,k)=>`${k+1}. ${t.inf} – Form „${t.form}“ (${PL[t.p]}, ${TN[t.tn
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(S.ch)}
 ${storyLine(S.ch)}
 ${notYet(S.ch)}
+${avoidLine()}
 Nur diese Grammatik – nichts darüber hinaus:
 ${rowsTo(S.ch,false)}
 Der deutsche Satz ist vollständig Deutsch – kein polnisches Wort darin. Nicht wiederholen: ${recentDe(8)}
@@ -619,6 +626,7 @@ Baue möglichst diese Wörter ein (über alle Sätze verteilt): ${dueWords(10).j
 Nur dieser Wortschatz (plus Eigennamen): ${vocabTo(ch)}
 ${storyLine(ch)}
 ${notYet(ch)}
+${avoidLine()}
 Nur diese Grammatik – nichts darüber hinaus (insbesondere kein Genitiv nach Mengenwörtern wie trochę/dużo, keine Vergangenheit/Zukunft, keine Pluralformen von Nomen, außer die Liste erlaubt es):
 ${rowsTo(ch,false)}
 Der deutsche Satz ist vollständig Deutsch – kein einziges polnisches Wort darin. In "focus" ALLE geübten Formen mit Zeilen-ID aus der Liste.
@@ -788,12 +796,17 @@ function ins(c){const t=$('#ans');const a=t.selectionStart??t.value.length,b=t.s
 function showHint(){if(phase!=='write')return;if(!help){help=true;const r=$('.row');if(r&&!r.querySelector('.used'))r.insertAdjacentHTML('beforeend','<span class="used">Hilfe benutzt</span>')}
  const f=(cur.s.focus||[]).map(x=>ROWS[x[1]]).filter(Boolean),u=[...new Map(f.map(r=>[r.id,r])).values()];
  $('#hint').innerHTML=`<div class="hint">${u.length?u.map(r=>`<p><b>${esc(r.id)} ${esc(r.label)}:</b> ${esc(r.rule)}</p>`).join(''):'<p>Keine Tabellenzeile markiert – schau in die Grammatiktabelle von Kapitel '+(cur.s.ch||S.ch)+'.</p>'}<p class="msg" style="margin-top:6px">Mit Hilfe gelöst zählt nicht als „ohne Hilfe“ – die Formen kommen noch einmal.</p></div>`}
+// after a correct answer: the rules the answer applied, one line each (the same rule text a mistake would show)
+function usedRules(a,s){const got=[],seen=new Set(),add=(f,id)=>{if(id&&ROWS[id]&&!seen.has(id)&&hasForm([a],f)){seen.add(id);got.push([f,id])}};
+ (s.focus||[]).forEach(([f,id])=>add(f,id));if(cur&&cur.q&&cur.q.row)add(cur.q.form,cur.q.row);
+ if(!got.length)return '';return `<p class="lab" style="margin:18px 0 8px">Richtig angewendet</p><ul class="errs okl">${got.map(([f,id])=>`<li><span class="w" lang="pl">${esc(f)}</span><span class="ru"><b>${esc(id)} ${esc(ROWS[id].label)}:</b> ${esc(ROWS[id].rule)}</span><span class="row" style="gap:6px"><button class="tref" data-row="${esc(id)}">Tabelle ${esc(id)} · ${esc(ROWS[id].forms)}</button></span></li>`).join('')}</ul>`}
 function renderFix(a,r){const s=cur.s,aw=a.split(/\s+/).filter(Boolean),cw=String(r.corrected).split(/\s+/).filter(Boolean),[A,B]=lcs(aw.map(norm),cw.map(norm));
  const diff=!r.ok&&norm(a)!==norm(r.corrected),refDiff=norm(a)!==norm(s.pl);
  $('#sheet').innerHTML=steps()+`<div class="pop"><p class="lab">${esc(s.de)}</p>
 ${r.ok?`<p class="verdict ok">Dobrze! Richtig.</p><p class="mine">${esc(a)}</p>`:`<p class="verdict no">Popraw.</p><p class="mine">${aw.map((x,i)=>A.has(i)||!diff?esc(x):`<del>${esc(x)}</del>`).join(' ')}</p>${diff?`<p class="fixd">${cw.map((x,j)=>B.has(j)?esc(x):`<ins>${esc(x)}</ins>`).join(' ')}</p>`:''}`}
 ${r.goal?`<p class="good">Tagesziel geschafft: ${GOAL} Sätze heute. Du kannst einfach weiterüben.</p>`:''}
 ${r.mastered?`<p class="good">${esc(r.mastered)}</p>`:''}
+${r.ok?usedRules(a,s):''}
 ${!r.ok&&r.errors.length?`<ul class="errs">${r.errors.map(e=>`<li><span class="w">${e.wrong?`<del>${esc(e.wrong)}</del> → `:'fehlt: '}${esc(e.right)}</span><span class="ru">${esc(e.rule)}</span><span class="row" style="gap:6px">${e.row?`<button class="tref" data-row="${esc(e.row)}">Tabelle ${esc(e.row)} · ${esc(ROWS[e.row].label)}</button>`:''}${LX&&mainLemma(e.right)>=0?`<button class="tref frm" data-i="${mainLemma(e.right)}" data-f="${esc(e.right)}">Formen: ${esc(LX.L[mainLemma(e.right)][0])}</button>`:''}</span><div class="fbox"></div></li>`).join('')}</ul>`:''}
 ${examples(r,s)}
 ${!r.ok&&sample&&!aiOff?'<div class="row" style="margin:0 0 10px"><button class="b ghost" id="why">Warum?</button></div><div id="whyout"></div>':''}
