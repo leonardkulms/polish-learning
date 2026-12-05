@@ -223,3 +223,27 @@ test('cheat sheet "Fälle" and the "Welcher Fall?" drill', async () => {
   assert.deepEqual(a.errors, []);
   a.close();
 });
+
+test('mistakes-only mode: only notebook items until it is empty or you leave', async () => {
+  const queue = [qi('Krakowie', 'Kraków', '8.4', 8, 'Ich bin in Krakau.', 'Jestem w Krakowie.'), qi('parku', 'parkie', '8.5', 8, 'Wir sind im Park.', 'Jesteśmy w parku.')];
+  let a = await boot({sample: null, local: true, state: state({ch: 9, done: doneUpTo(8), count: 120, queue})});
+  tab(a, 'book').click(); await wait();
+  a.$('#fonly').click(); await wait(100);
+  assert.deepEqual(visible(a), ['v-story']);
+  assert.match(a.text('.lab'), /Nur Fehler · noch 2 im Heft/);
+  assert.ok(a.$('#fexit'));
+  a.$('#fexit').click(); await wait(100);
+  assert.equal(a.st().fonly, false);
+  assert.match(a.text('.lab'), /Geschichte/);
+  a.close();
+  a = await boot({sample: null, local: true, state: state({ch: 9, done: doneUpTo(8), count: 120, queue, fonly: true})});
+  const seen = [];
+  for (let k = 0; k < 12 && a.$('#ans'); k++) {
+    const lab = a.text('.lab'); seen.push(lab);
+    if (!/Nur Fehler/.test(lab)) break;
+    await a.answer(a.text('.de') === 'Ich bin in Krakau.' ? 'Jestem w Krakowie.' : a.text('.de') === 'Wir sind im Park.' ? 'Jesteśmy w parku.' : 'x'); await a.next(80);
+  }
+  assert.ok(seen.slice(0, -1).every(l => /Nur Fehler/.test(l)), seen.join(' | '));
+  if (!a.st().queue.length) { assert.match(a.text('#sheet'), /Heft leer/); assert.match(a.text('.lab'), /Geschichte/); }
+  a.close();
+});

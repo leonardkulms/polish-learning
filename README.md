@@ -48,7 +48,7 @@ reading, spoiler guards, the migration and the prompt.
 
 One screen for each thing, a tab bar at the bottom (**Geschichte · Wörter · Heft**), the chapter list behind the chapter name in the header and settings behind the menu button. The header shows the episode as one segment per sentence and today's count.
 
-- **Heft** combines the error notebook and the review schedule. Open forms are grouped by grammar row (most first, with the rule); "Diese Regel jetzt üben" puts up to 8 sentences of that row first.
+- **Heft** combines the error notebook and the review schedule. Open forms are grouped by grammar row (most first, with the rule); "Diese Regel jetzt üben" puts up to 8 sentences of that row first. "Nur Fehler üben" practises only notebook items – no story – until the notebook is empty or you go back to the story.
 - **Cases**: corrections (and the "Richtig angewendet" list) name the word that decides the case – `w (wo?) → Lokativ`, `z (= mit) → Instrumental`, `nie ma → Genitiv`, `być + Nomen → Instrumental` … (`triggerFor`, from the form tables). The grammar table has a **Fälle** tab: trigger → case, singular endings, the classic mix-ups, the Lokativ rules. **Welcher Fall?** drills a trigger plus a base form (`w … (park)` → `parku`) from the learned words, 10 per round, more of the triggers you get wrong.
 - **Kapitel**: every chapter with its status, "Was drankommt" (grammar rows, words with German glosses, "Achtung, Deutsch" notes), "Wörter üben" and, once read, "Episode lesen".
 - **Einstellungen**: statistics, design, light/dark, sound, the grammar table, the intro, the privacy notes and backup (static site).
