@@ -50,7 +50,8 @@ test('notebook view lists the open forms; the tab shows how many', async () => {
   assert.equal(a.text('#bookn'), '\u00a0·\u00a01');
   tab(a, 'book').click(); await wait();
   assert.equal(a.text('#book .count'), '1');
-  assert.match(a.text('#book .book li'), /kawa\s*→\s*kawę\s*5\.1/);
+  assert.match(a.text('#book .gh'), /5\.1\s*f Nomen\s*1/);
+  assert.match(a.text('#book .book li'), /kawa\s*→\s*kawę/);
   a.close();
 });
 
@@ -169,5 +170,56 @@ test('vocabulary trainer: "all finished chapters" mixes the words of finished ch
   let guard = 0;
   while (a.$('#vtno') && guard++ < 25) { const m = a.text('.vcard .meta').match(/Kapitel (\d+)/); seen.add(+m[1]); a.$('#vtno').click(); await wait(); a.$('#vtnx').click(); await wait(); }
   assert.ok([...seen].every(n => n <= 2), [...seen].join());
+  a.close();
+});
+
+const qi = (form, wrong, row, ch, de, pl) => ({k: form, form, wrong, row, ch, due: 999, tries: 0, s0: {de, pl, alts: [], focus: [[form, row]], ch}});
+test('notebook grouped by rule; "Diese Regel jetzt üben" brings that rule first', async () => {
+  const queue = [qi('Krakowie', 'Kraków', '8.4', 8, 'Ich bin in Krakau.', 'Jestem w Krakowie.'), qi('parku', 'parkie', '8.5', 8, 'Wir sind im Park.', 'Jesteśmy w parku.'),
+    qi('Berlinie', 'Berlin', '8.4', 8, 'Ola ist in Berlin.', 'Ola jest w Berlinie.'), qi('mamą', 'mama', '7.3', 7, 'Ich spreche mit Mama.', 'Rozmawiam z mamą.')];
+  const a = await boot({sample: null, local: true, state: state({ch: 9, done: doneUpTo(8), count: 120, queue})});
+  tab(a, 'book').click(); await wait();
+  const g = a.$$('#book .grp');
+  assert.equal(g.length, 3);
+  assert.match(g[0].textContent, /8\.4.*m\/n harter Stamm.*2/);
+  assert.match(g[0].textContent, /Lautwechsel/);
+  g[0].querySelector('[data-fr]').click(); await wait(100);
+  assert.deepEqual(visible(a), ['v-story']);
+  assert.match(a.text('.lab'), /Gezielt üben: 8\.4 m\/n harter Stamm/);
+  assert.equal(a.st().focus.row, '8.4');
+  a.close();
+});
+
+test('feedback names the case trigger (w → Lokativ, z → Instrumental …)', async () => {
+  const done = doneUpTo(7); for (let i = 0; i < 8; i++) done['8.' + i] = 1;
+  const a = await boot({sample: null, local: true, state: state({ch: 8, done, count: 100})});
+  assert.match(a.text('.de'), /Wir sprechen über das Konzert/);
+  await a.answer('Rozmawiamy o koncert.');
+  assert.match(a.text('.errs'), /koncercie\s*o \(über\) → Lokativ/);
+  a.close();
+});
+
+test('cheat sheet "Fälle" and the "Welcher Fall?" drill', async () => {
+  const a = await boot({sample: null, local: true, state: state({ch: 8, done: doneUpTo(7), count: 100})});
+  a.$('#menu').click(); a.$('#tblopen').click(); await wait();
+  a.$('#tabs [data-n="0"]').click(); await wait();
+  assert.match(a.text('#tblbody'), /Auslöser → Fall/);
+  assert.match(a.text('#tblbody'), /książka → książce/);
+  assert.match(a.$$('#tblbody tr.later').map(x => x.textContent).join(), /Dativ/, 'Dativ comes later (chapter 14)');
+  a.$('#cdgo').click(); await wait();
+  assert.deepEqual(visible(a), ['v-cases']);
+  let right = 0, guard = 0;
+  while (a.$('#cdin') && guard++ < 12) {
+    const p = a.text('.de .gap') && a.$('.de [lang]').textContent, base = a.$('.ref b').textContent;
+    a.$('#cdno').click(); await wait();
+    const want = a.text('.fixd');
+    assert.ok(want.startsWith(p + ' '), want + ' / ' + p);
+    assert.ok(a.$('.errs .trg'), 'trigger shown');
+    assert.ok(base);
+    a.$('#cdnx').click(); await wait();
+  }
+  assert.match(a.text('#cdrill .count'), /^0 \/ 10$/);
+  assert.ok(Object.keys(a.st().cstat).length >= 3, 'several triggers mixed: ' + Object.keys(a.st().cstat));
+  assert.deepEqual(a.errors, []);
   a.close();
 });

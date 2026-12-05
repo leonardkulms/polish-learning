@@ -81,7 +81,7 @@ test('bogus corrections never enter the notebook', async () => {
       ? reply({ok: false, corrected: 'Nie mam samochodu.', errors: [{wrong: 'kawa', right: 'kawa', rule: 'r', row: '5.1'}, {wrong: '', right: 'śniadanie', rule: 'r', row: null}]})
       : reply({items: []})});
   // forms not in their own sentence are dropped (śniadanie) or re-anchored (kawy → kawę) on load
-  assert.deepEqual(a.$$('.book .f').map(x => x.textContent), ['kawę', 'pije']);
+  assert.deepEqual(a.$$('.book .f').map(x => x.textContent).sort(), ['kawę', 'pije']);
   await a.answer('Nie mam samochod', 200);
   const forms = a.st().queue.map(q => q.form);
   assert.deepEqual(forms, ['kawę', 'pije']);

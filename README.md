@@ -48,7 +48,8 @@ reading, spoiler guards, the migration and the prompt.
 
 One screen for each thing, a tab bar at the bottom (**Geschichte · Wörter · Heft**), the chapter list behind the chapter name in the header and settings behind the menu button. The header shows the episode as one segment per sentence and today's count.
 
-- **Heft** combines the error notebook (open forms) and the review schedule of the grammar rows.
+- **Heft** combines the error notebook and the review schedule. Open forms are grouped by grammar row (most first, with the rule); "Diese Regel jetzt üben" puts up to 8 sentences of that row first.
+- **Cases**: corrections (and the "Richtig angewendet" list) name the word that decides the case – `w (wo?) → Lokativ`, `z (= mit) → Instrumental`, `nie ma → Genitiv`, `być + Nomen → Instrumental` … (`triggerFor`, from the form tables). The grammar table has a **Fälle** tab: trigger → case, singular endings, the classic mix-ups, the Lokativ rules. **Welcher Fall?** drills a trigger plus a base form (`w … (park)` → `parku`) from the learned words, 10 per round, more of the triggers you get wrong.
 - **Kapitel**: every chapter with its status, "Was drankommt" (grammar rows, words with German glosses, "Achtung, Deutsch" notes), "Wörter üben" and, once read, "Episode lesen".
 - **Einstellungen**: statistics, design, light/dark, sound, the grammar table, the intro, the privacy notes and backup (static site).
 - A short intro ("So lernst du hier") the first time.
@@ -144,7 +145,7 @@ mocked speech synthesis and a seeded `Math.random`, so runs are deterministic an
 |---|---|
 | `test/harness.js` | Shared setup: `boot({state, sample})`, preset progress, mock replies, `solutionFor(de)` |
 | `test/data.test.js` | Course content and data files: focus forms occur in their sentence, no row from a later chapter, every chapter has reading/questions/writing task/notes, every reading word has a gloss, `lex.json` and `tat.json` are consistent |
-| `test/shell.test.js` | Views and tab bar, chapter list (glosses for every word), notebook view, design and theme switch, intro, vocabulary trainer (right / form / letters / wrong, boxes, all finished chapters) |
+| `test/shell.test.js` | Views and tab bar, notebook groups and rule focus, case triggers in feedback, Fälle tab and "Welcher Fall?" drill, chapter list (glosses for every word), notebook view, design and theme switch, intro, vocabulary trainer (right / form / letters / wrong, boxes, all finished chapters) |
 | `test/ui.test.js` | Daily counter, translation toggle, word glosses, comprehension questions, chapter 21 |
 | `test/learning.test.js` | Grading → notebook → spaced repetition, the "War richtig" appeal, notebook entries clearing, bogus corrections filtered, daily rhythm and person balance, prefetch (no waiting on "Weiter"), free writing |
 | `test/local.test.js` | Static build: never calls Claude, privacy section, local feedback texts, Verb-Training from real sentences, backup/restore/delete, site build has no third-party URLs |
