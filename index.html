@@ -553,7 +553,8 @@ function pick(noRev,noDrill,noRep){const byDue=[...S.queue].sort((a,b)=>a.due-b.
  // story chapter: RUN episode sentences in a row, then a short practice round (2 items, 3 if mistakes are due), then the story goes on
  if(sc&&sc.story&&!storyDone(sc)){
   {const wp=(S.wpend||[]).find(canWrite);if(wp&&!(S.run||0))return {write:wp}}   // pending writing task of the last chapter: before the story goes on
-  if((S.run||0)<RUN&&!gate){const s=nextSeed();if(s)return {s}}
+  // the story never waits for the notebook: with a full notebook the runs just get shorter (2 sentences, then up to 3 mistakes)
+  if((S.run||0)<(gate?2:RUN)){const s=nextSeed();if(s)return {s}}
   const due=byDue.slice(0,ACTIVE).filter(q=>q.due<=S.count),cap=due.length>=2?3:2;
   if((S.blk||0)<cap){   // practice item: pending writing task, due mistake, else Verb-Training / mixed review / Tatoeba
    {const wp=(S.wpend||[]).find(canWrite);if(wp&&!(S.blk||0))return {write:wp}}
@@ -563,7 +564,6 @@ function pick(noRev,noDrill,noRep){const byDue=[...S.queue].sort((a,b)=>a.due-b.
    for(let i=0;i<3;i++){const o=opts[((S.pr||0)+(S.blk||0)+i)%3]();if(o)return o}
    if(!noRep&&due.length)return {rep:due[0]};
   }
-  if(gate&&!noRep&&due.length)return {rep:due[0]};   // full notebook: due mistakes before the story goes on
   S.run=0;S.blk=0;S.pr=(S.pr||0)+1;const s=nextSeed();if(s)return {s}
  }
  if(sc&&sc.story&&storyDone(sc)&&!(S.read||{})[sc.n])return {readEnd:sc.n};

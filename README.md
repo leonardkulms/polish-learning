@@ -30,7 +30,7 @@ sentences in episode order, each with an optional speaker (`[de, pl, alts, focus
 - You translate the episode sentence by sentence; the Polish lines so far are shown above the current sentence.
 - After 4 story sentences comes a short practice round (2 items, 3 if mistakes are due). Due mistakes take slots 1
   and 3; slot 2 rotates Verb-Training, mixed review and Tatoeba. With 6+ open mistakes, mistakes take every slot;
-  with 12+ they come before the story goes on.
+  with 12+ the story runs get shorter (2 sentences, then up to 3 mistakes) – the story never waits until the notebook is empty.
 - Practice items prefer real Tatoeba sentences, then finished story lines, and only then generated ones.
 - Place names that look different in Polish (Krakau = Kraków, Warschau, Danzig, Polen) are given with the task the
   first two times.

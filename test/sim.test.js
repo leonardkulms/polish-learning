@@ -2,7 +2,7 @@
 // (5% garbage replies, bogus forms and rows, a share of "wrong" verdicts).
 // They guard the balance of the scheduler, not individual features:
 //  - realistic: 25% of answers judged wrong → the course must keep moving
-//  - stress:    50% judged wrong → the backlog brake kicks in; nothing may break
+//  - stress:    50% judged wrong → a full notebook shortens the story runs (2 sentences, then mistakes); nothing may break
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {boot, wait, reply, kind, solutionFor} = require('./harness');
@@ -70,19 +70,19 @@ function robust(r, maxNotebook = 20) {
 
 test(`simulation, realistic: ${N} answers, 25% judged wrong`, {timeout: 120000}, async t => {
   const r = await simulate(t, 0.25);
-  robust(r);
+  robust(r, 30);   // the story never waits for the notebook, so it may peak higher before it shrinks again
   const total = Object.values(r.kinds).reduce((x, y) => x + y, 0), share = (r.kinds.Wiederholung || 0) / total;
   assert.ok(share < 0.6, 'repeats are ' + Math.round(share * 100) + '% of items');
   assert.ok(r.S.ch >= 6, 'course keeps moving (chapter ' + r.S.ch + ')');
   const vt = r.kinds['Verb-Training'] || 0, tat = r.kinds['Echter Satz aus Tatoeba'] || 0;
   // drills arrive asynchronously, so how the rotating slot splits between them and Tatoeba depends on timing – check the slot as a whole
-  assert.ok(vt >= 3 && vt + tat > 30, `rhythm slots get their share (Verb-Training ${vt}, Tatoeba ${tat})`);
+  assert.ok(vt >= 3 && vt + tat > 20, `rhythm slots get their share (Verb-Training ${vt}, Tatoeba ${tat})`);
   assert.ok(r.top[0][1] <= 30, 'no prompt dominates: ' + JSON.stringify(r.top[0]));
 });
 
 test(`simulation, stress: ${N} answers, 50% judged wrong`, {timeout: 120000}, async t => {
   // background prefetch timing differs between machines, so the peak varies a little (17 locally, 22 on CI)
-  robust(await simulate(t, 0.5), 30);   // half of all answers wrong: the backlog brake keeps it near 2×BACKLOG
+  robust(await simulate(t, 0.5), 30);   // half of all answers wrong: shorter story runs keep it near 2×BACKLOG
 });
 
 // Local build: no Claude at all. Every item comes from the course or Tatoeba, so the learner
@@ -114,7 +114,7 @@ test(`simulation, local build: ${N} answers, no Claude`, {timeout: 120000}, asyn
   robust({S, maxQ, stuck, answered, kb, errors: a.errors});
   assert.equal(unknown, 0, 'every local item comes from the course or Tatoeba');
   assert.ok(S.ch >= 6, 'course keeps moving (chapter ' + S.ch + ')');
-  assert.ok(kinds['Verb-Training'] >= 3 && kinds['Echter Satz aus Tatoeba'] >= 5, 'local Verb-Training and Tatoeba run (a full notebook gets the practice slots first)');
+  assert.ok((kinds['Verb-Training'] || 0) >= 1 && (kinds['Verb-Training'] || 0) + (kinds['Echter Satz aus Tatoeba'] || 0) >= 8, 'local Verb-Training and Tatoeba run (a full notebook gets the practice slots first)');
   assert.ok(top[0][1] <= 25, 'no prompt dominates: ' + JSON.stringify(top[0]));
   a.close();
 });

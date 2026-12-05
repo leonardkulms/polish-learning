@@ -149,3 +149,18 @@ test('free writing: correction, errors into the notebook, task done', async () =
   a.close();
 });
 
+
+test('a full notebook never stops the story: at most 3 repetitions, then the episode goes on', async () => {
+  const s0 = {de: 'Ich trinke Kaffee.', pl: 'Piję kawę.', alts: [], focus: [['kawę', '5.1']], ch: 5};
+  const queue = Array.from({length: 18}, (_, i) => ({k: 'q' + i, form: 'kawę', wrong: 'kawa', row: '5.1', ch: 5, due: 0, tries: 0, s0}));
+  const a = await boot({sample: null, local: true, state: state({ch: 9, done: doneUpTo(8), read: {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1}, count: 200, queue})});
+  const labs = [];
+  for (let k = 0; k < 14 && a.$('#ans'); k++) {
+    labs.push(/Geschichte/.test(a.text('.lab')) ? 'S' : 'P');
+    await a.answer(solutionFor(a.text('.de').replace(/^\S+: /, '')) || 'Piję kawę.'); await a.next(60);
+  }
+  const seq = labs.join('');
+  assert.ok(!/PPPP/.test(seq), 'never more than 3 practice items in a row: ' + seq);
+  assert.ok((seq.match(/S/g) || []).length >= 4, 'the episode moves on: ' + seq);
+  a.close();
+});
