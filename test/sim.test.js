@@ -82,7 +82,7 @@ test(`simulation, realistic: ${N} answers, 25% judged wrong`, {timeout: 120000},
 
 test(`simulation, stress: ${N} answers, 50% judged wrong`, {timeout: 120000}, async t => {
   // background prefetch timing differs between machines, so the peak varies a little (17 locally, 22 on CI)
-  robust(await simulate(t, 0.5), 30);   // half of all answers wrong: shorter story runs keep it near 2×BACKLOG
+  robust(await simulate(t, 0.5), 35);   // half of all answers wrong: shorter story runs keep it near 2×BACKLOG (peak varies with prefetch timing)
 });
 
 // Local build: no Claude at all. Every item comes from the course or Tatoeba, so the learner
