@@ -79,3 +79,19 @@ test('scoring: perfect, always-yes, broken and rate-limited models', async () =>
   assert.match(limited.models.m.score.httpErrors[0], /^429/);
   assert.match(ev.table(perfect), /m \| 100% \| 0 \| 0 \| 100%/);
 });
+
+test('a correction towards the wrong person is anchored to the German sentence (sie spricht → rozmawia, not rozmawiam)', async () => {
+  const {boot, state, doneUpTo, kind, reply} = require('./harness');
+  const done = doneUpTo(6); for (let i = 0; i < 8; i++) done['7.' + i] = 1;
+  const a = await boot({state: state({ch: 7, done, count: 90}),
+    sample: async p => kind(p) === 'grade'
+      ? reply({ok: false, corrected: 'Często rozmawiam z mamą.', errors: [{wrong: 'rozmawiem', right: 'rozmawiam', rule: 'Die ich-Form endet auf -am.', row: '7.7'}]})
+      : reply({items: []})});
+  assert.equal(a.text('.de'), 'Sie spricht oft mit Mama.');
+  await a.answer('Często rozmawiem z mamą.', 300);
+  assert.match(a.text('.fixd'), /Często rozmawia z mamą/);
+  assert.match(a.text('.errs'), /rozmawiem\s*→\s*rozmawia(?!m)/);
+  assert.match(a.text('.errs'), /Der deutsche Satz verlangt/);
+  assert.equal(a.st().queue[0].form, 'rozmawia');
+  a.close();
+});
